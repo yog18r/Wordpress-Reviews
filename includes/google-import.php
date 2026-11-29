@@ -568,7 +568,7 @@ function if_reviews_google_render_page() {
 			<li><?php esc_html_e( 'Once a review is linked or imported it is tracked by Google\'s review ID, so later edits on either side never create a copy. "Sync now" and the daily sync import new Google reviews, and link one automatically when it closely matches an unlinked review here. Use "Preview sync" if you want to check first.', 'if-reviews' ); ?></li>
 			<li><?php esc_html_e( 'Linked reviews take Google\'s version of the reviewer name, rating, text and date, now and whenever the reviewer edits them. Hidden, pinned and category settings are yours and are never touched.', 'if-reviews' ); ?></li>
 			<li><?php esc_html_e( 'A review that disappears from Google is kept here and marked "No longer on Google" in the Reviews list. You decide whether to keep, hide or delete it.', 'if-reviews' ); ?></li>
-			<li><?php esc_html_e( 'Every review on the profile is imported, including low ratings. Hide any you do not want shown; they still count in the summary header, like reviews entered by hand.', 'if-reviews' ); ?></li>
+			<li><?php esc_html_e( 'Every review on the profile is imported, including low ratings. One can be hidden only if it is spam or fake, abusive or offensive, contains personal information, is not about this business, or is a duplicate; it still counts in the summary header, and visitors are told it is not shown.', 'if-reviews' ); ?></li>
 		</ul>
 	</div>
 	<?php

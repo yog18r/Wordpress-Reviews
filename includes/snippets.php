@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * [if_review id="42"] : one review on its own as a highlighted quote.
  *
- * Respects the review's visibility: a hidden or auto-hidden review renders
- * nothing, so a featured review can never slip past the normal rules.
+ * Respects the review's visibility: a review hidden for a moderation reason
+ * renders nothing, so a featured review can never slip past the normal rules.
  *
  * @param array|string $atts Shortcode attributes.
  * @return string
