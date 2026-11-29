@@ -16,5 +16,5 @@ return array(
 		'wp-components',
 		'wp-server-side-render',
 	),
-	'version'      => '3.0.0',
+	'version'      => '3.0.1',
 );

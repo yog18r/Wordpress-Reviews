@@ -94,7 +94,8 @@ function if_reviews_register_settings() {
 			'type'        => 'checkbox',
 			'label'       => __( '"Show more" button', 'if-reviews' ),
 			'text'        => __( 'Let visitors reveal the remaining reviews when a limit is set', 'if-reviews' ),
-			'description' => __( 'Untick to cut off strictly at the limit. With "Highest rating first" the button is always offered, so visitors can reach every review.', 'if-reviews' ),
+			'description' => __( 'Untick to stop strictly at the limit, with no button.', 'if-reviews' ),
+			'note'        => __( 'Locked on because the order is "Highest rating first": showing only the top-rated reviews with no way to see the rest would hide the others because of their rating. To show only particular reviews instead, add Featured Review blocks and choose each review.', 'if-reviews' ),
 		),
 		'order'             => array(
 			'type'    => 'select',
@@ -553,6 +554,11 @@ function if_reviews_render_field( $args ) {
 	if ( ! empty( $args['description'] ) ) {
 		echo '<p class="description" id="' . esc_attr( $id . '-description' ) . '">' . esc_html( $args['description'] ) . '</p>';
 	}
+
+	// A note the settings script shows only when it applies.
+	if ( ! empty( $args['note'] ) ) {
+		echo '<p class="description if-reviews-field-note" id="' . esc_attr( $id . '-note' ) . '" hidden>' . esc_html( $args['note'] ) . '</p>';
+	}
 }
 
 /**
@@ -661,6 +667,8 @@ function if_reviews_settings_assets( $hook ) {
 		. '.if-style-preview{max-width:760px;margin:12px 0 4px;padding:20px;border:1px solid #dcdcde;border-radius:6px;background:#fff;color:#3c434a}'
 		. '.if-style-preview.if-preview-dark{background:#1d1c19;color:#e8e6e1}'
 		. '.if-style-preview-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 14px}'
+		. '.if-reviews-locked{opacity:.6;cursor:not-allowed}'
+		. '.if-reviews-field-note{max-width:640px;color:#3c434a}'
 	);
 
 	$js = <<<'JS'
@@ -804,6 +812,39 @@ jQuery(function ($) {
 		});
 	});
 	$('#if-reviews-settings-form').on('change input', 'select, input', refresh);
+
+	/* "Show more" is locked on with "Highest rating first" -------- */
+
+	var showMore = field('show_more');
+	var showMoreNote = $('#if-reviews-show-more-note');
+
+	function lockShowMore() {
+		var locked = field('order').val() === 'highest';
+		if (locked && !showMore.prop('disabled')) {
+			showMore.data('ifChosen', showMore.prop('checked'));
+		}
+		if (!locked && showMore.prop('disabled')) {
+			showMore.prop('checked', !!showMore.data('ifChosen'));
+		}
+		if (locked) {
+			showMore.prop('checked', true);
+		}
+		showMore.prop('disabled', locked).attr('aria-describedby', locked ? 'if-reviews-show-more-note' : 'if-reviews-show-more-description');
+		showMore.closest('label').toggleClass('if-reviews-locked', locked);
+		showMoreNote.prop('hidden', !locked);
+		$('#if-reviews-show-more-description').prop('hidden', locked);
+	}
+
+	field('order').on('change', lockShowMore);
+	lockShowMore();
+
+	// A disabled checkbox isn't submitted; send its locked value instead.
+	// (Saving forces it on for this order anyway, see if_reviews_sanitize_options().)
+	$('#if-reviews-settings-form').on('submit', function () {
+		if (showMore.prop('disabled')) {
+			$('<input type="hidden">').attr('name', showMore.attr('name')).val('1').appendTo(this);
+		}
+	});
 	$('#if-reviews-preview-dark').on('change', refresh);
 
 	var presets = {

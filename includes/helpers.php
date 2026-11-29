@@ -250,6 +250,12 @@ function if_reviews_sanitize_options( $input ) {
 		? $input['order']
 		: $defaults['order'];
 
+	// "Highest rating first" with a hard cut-off would show only the best
+	// reviews, so that order always keeps "Show more" (see the settings).
+	if ( 'highest' === $output['order'] ) {
+		$output['show_more'] = 1;
+	}
+
 	$output['columns'] = isset( $input['columns'] )
 		? max( 1, min( 4, absint( $input['columns'] ) ) )
 		: $defaults['columns'];

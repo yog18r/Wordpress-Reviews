@@ -3,7 +3,7 @@
  * Plugin Name:       Candid Reviews
  * Plugin URI:        https://github.com/yog18r/Wordpress-Reviews
  * Description:       Manually curated customer reviews with per-review source badges, an honest summary header, grid / list / carousel layouts, CSV import/export, a block and an [if_reviews] shortcode.
- * Version:           3.0.0
+ * Version:           3.0.1
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            yog18r
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'IF_REVIEWS_VERSION', '3.0.0' );
+define( 'IF_REVIEWS_VERSION', '3.0.1' );
 define( 'IF_REVIEWS_FILE', __FILE__ );
 define( 'IF_REVIEWS_PATH', plugin_dir_path( __FILE__ ) );
 define( 'IF_REVIEWS_URL', plugin_dir_url( __FILE__ ) );

@@ -76,8 +76,12 @@
 						}),
 						el(SelectControl, {
 							label: __('"Show more" button', 'if-reviews'),
-							value: a.showMore,
+							value: a.order === 'highest' ? 'yes' : a.showMore,
 							options: yesNo,
+							disabled: a.order === 'highest',
+							help: a.order === 'highest'
+								? __('Always on with "Highest rating first", so visitors can reach every review. To show only particular reviews, use Featured Review blocks.', 'if-reviews')
+								: undefined,
 							onChange: function (value) { set({ showMore: value }); }
 						}),
 						el(TextControl, {

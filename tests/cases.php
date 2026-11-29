@@ -354,6 +354,14 @@ switch ( $phase ) {
 		delete_option( 'if_reviews_rating_filter_removed' );
 		update_option( 'if_reviews_version', IF_REVIEWS_VERSION );
 		ifr_check( false !== strpos( do_shortcode( '[if_reviews order="highest" limit="2" show_more="no"]' ), 'data-more-url=' ), 'highest-first always lets visitors load the rest' );
+		$locked = if_reviews_sanitize_options( array( 'order' => 'highest', 'limit' => 5 ) );
+		ifr_check( 1 === $locked['show_more'] && 0 === if_reviews_sanitize_options( array( 'order' => 'newest', 'limit' => 5 ) )['show_more'], 'saving "Highest rating first" keeps Show more on; other orders can turn it off' );
+		if_reviews_register_settings();
+		ob_start();
+		do_settings_sections( 'if-reviews-settings' );
+		$lock_html = ob_get_clean();
+		unregister_setting( 'if_reviews_settings_group', IF_REVIEWS_OPTION_KEY );
+		ifr_check( (bool) preg_match( '#<p class="description if-reviews-field-note" id="if-reviews-show-more-note" hidden>[^<]*Featured Review blocks#', $lock_html ), 'settings explain the lock and point to Featured Review blocks' );
 		ifr_check( false === strpos( do_shortcode( '[if_reviews order="newest" limit="2" show_more="no"]' ), 'data-more-url=' ), 'other orders can still stop at the limit' );
 		$csv_fh = fopen( 'php://memory', 'w+' );
 		fwrite( $csv_fh, "reviewer_name,rating,review_text,display,hidden_reason\nCsv Hidden,1,Spam text,no,Spam or fake\nCsv NoReason,1,Bad service,no,\n" );

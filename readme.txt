@@ -5,7 +5,7 @@ Tags: reviews, testimonials, google reviews, shortcode, star rating
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.0
+Stable tag: 3.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -225,7 +225,7 @@ The header names a platform only when every review in that shortcode came from i
 
 = Can I show only my best reviews? =
 
-No. Earlier versions had an "Automatically hide low ratings" setting; 3.0.0 removed it, and the reviews it hid are shown again. You can sort by highest rating first, but visitors can always load the rest ("Show more" is always offered with that order), and you can pin or feature particular reviews.
+No. Earlier versions had an "Automatically hide low ratings" setting; 3.0.0 removed it, and the reviews it hid are shown again. You can sort by highest rating first, but then "Show more" is locked on so visitors can always load the rest. To show particular reviews on their own, use Featured Review blocks and choose each one, or pin them.
 
 = How do I import reviews from a spreadsheet? =
 
@@ -282,6 +282,9 @@ No. The plugin declares its own update source, so WordPress will never offer an 
 5. Reviews → Display Settings → Appearance, with style presets and a live preview.
 
 == Changelog ==
+
+= 3.0.1 =
+* Improved: with "Highest rating first", the "Show more" setting is now visibly locked on (ticked and greyed out, in Display Settings and the Reviews block), with a note explaining why and suggesting Featured Review blocks to show particular reviews. Other orders can still turn it off.
 
 = 3.0.0 =
 Reviews can no longer be hidden for their rating.
@@ -456,6 +459,9 @@ Checked against Chrome's Modern Web Guidance; fixes from that review:
 * Initial release: Reviews custom post type, admin meta box, automatic initials and the `[if_reviews]` shortcode.
 
 == Upgrade Notice ==
+
+= 3.0.1 =
+Makes it clear in the settings that "Show more" stays on with "Highest rating first".
 
 = 3.0.0 =
 Reviews can no longer be hidden for their rating. The automatic low-rating filter is removed (those reviews show again), hiding needs a moderation reason, and visitors are told when reviews are not shown. Reviews you hid before are marked "Reason needed" on the Reviews list.
