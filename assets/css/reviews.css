@@ -796,6 +796,14 @@
   --if-text-scale: 1.15;
 }
 
+/* "2 reviews are not shown: 1 spam or fake, 1 duplicate." Sits on the
+   page, so it takes the page's text colour. */
+.if-reviews-withheld {
+  margin: 16px 0 0;
+  font-size: calc(13 * var(--if-px, 1px) * var(--if-text-scale, 1));
+  color: inherit;
+}
+
 /* "Imported from Google" under synced reviews. */
 .if-review-provenance {
   margin: 8px 0 0;

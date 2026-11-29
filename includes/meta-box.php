@@ -38,17 +38,13 @@ function if_reviews_details_meta_box( $post ) {
 	$review_date   = get_post_meta( $post->ID, '_if_review_date', true );
 	$rating        = (int) get_post_meta( $post->ID, '_if_rating', true );
 	$review_text   = get_post_meta( $post->ID, '_if_review_text', true );
-	$display       = get_post_meta( $post->ID, '_if_display_on_website', true );
+	$hidden_reason = if_reviews_hidden_reason( $post->ID );
 	$source_key    = get_post_meta( $post->ID, '_if_source', true );
 	$source_label  = get_post_meta( $post->ID, '_if_source_label', true );
 	$review_url    = get_post_meta( $post->ID, '_if_review_url', true );
 	$pinned        = get_post_meta( $post->ID, '_if_pinned', true );
-	$options       = if_reviews_get_options();
 
 	// Reviews created before these fields existed keep sensible values.
-	if ( '' === $display ) {
-		$display = '1';
-	}
 	if ( '' === $source_key ) {
 		$source_key = 'direct';
 	}
@@ -61,19 +57,9 @@ function if_reviews_details_meta_box( $post ) {
 
 	<div class="if-review-fields" style="max-width: 800px;">
 
-		<?php if ( if_reviews_is_auto_hidden( $rating, $options ) ) : ?>
+		<?php if ( IF_REVIEWS_REASON_NEEDED === $hidden_reason ) : ?>
 			<div class="notice notice-warning inline" style="margin: 0 0 16px;">
-				<p>
-					<?php
-					echo esc_html(
-						sprintf(
-							/* translators: %d: minimum star rating from settings */
-							__( 'This review is hidden from the website automatically because Display Settings hides reviews rated below %d stars. It still counts toward the overall rating.', 'if-reviews' ),
-							(int) $options['min_rating']
-						)
-					);
-					?>
-				</p>
+				<p><?php esc_html_e( 'This review was hidden before hiding needed a reason. Choose why it is hidden under "On the website", or show it again.', 'if-reviews' ); ?></p>
 			</div>
 		<?php endif; ?>
 
@@ -202,19 +188,22 @@ function if_reviews_details_meta_box( $post ) {
 		<hr style="margin: 25px 0;">
 
 		<div class="if-field">
-			<label for="if_display_on_website" style="display:flex;align-items:center;gap:8px;">
-				<input
-					type="checkbox"
-					id="if_display_on_website"
-					aria-describedby="if_display_on_website_description"
-					name="if_display_on_website"
-					value="1"
-					<?php checked( $display, '1' ); ?>
-				>
-				<strong style="margin:0;"><?php esc_html_e( 'Display this review on the website', 'if-reviews' ); ?></strong>
+			<label for="if_visibility">
+				<strong><?php esc_html_e( 'On the website', 'if-reviews' ); ?></strong>
 			</label>
-			<p id="if_display_on_website_description" class="description" style="margin-left:24px;">
-				<?php esc_html_e( 'Untick to hide this review from the cards. It stays saved and still counts toward the rating and review count in the header.', 'if-reviews' ); ?>
+			<select id="if_visibility" name="if_visibility" aria-describedby="if_visibility_description">
+				<option value="show" <?php selected( $hidden_reason, '' ); ?>><?php esc_html_e( 'Shown', 'if-reviews' ); ?></option>
+				<optgroup label="<?php esc_attr_e( 'Hidden, because it is:', 'if-reviews' ); ?>">
+					<?php foreach ( if_reviews_hide_reasons() as $key => $label ) : ?>
+						<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $hidden_reason, $key ); ?>><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</optgroup>
+				<?php if ( IF_REVIEWS_REASON_NEEDED === $hidden_reason ) : ?>
+					<option value="<?php echo esc_attr( IF_REVIEWS_REASON_NEEDED ); ?>" selected><?php esc_html_e( 'Hidden (reason needed)', 'if-reviews' ); ?></option>
+				<?php endif; ?>
+			</select>
+			<p id="if_visibility_description" class="description">
+				<?php esc_html_e( 'Every review is shown unless one of these applies. A review can never be hidden for its rating or for being negative. Hidden reviews still count toward the average rating and review count, and visitors are told how many are not shown and why.', 'if-reviews' ); ?>
 			</p>
 		</div>
 
@@ -372,7 +361,12 @@ function if_reviews_save_details( $post_id ) {
 
 	/* Display on website ------------------------------------------- */
 
-	update_post_meta( $post_id, '_if_display_on_website', isset( $_POST['if_display_on_website'] ) ? '1' : '0' );
+	// Shown, or hidden for one of the allowed reasons. Anything else
+	// (including "reason needed", which can't be chosen) leaves it as it is.
+	if ( isset( $_POST['if_visibility'] ) ) {
+		$visibility = sanitize_key( wp_unslash( $_POST['if_visibility'] ) );
+		if_reviews_set_visibility( $post_id, 'show' === $visibility ? '' : $visibility );
+	}
 
 	/* Pinned ------------------------------------------------------- */
 

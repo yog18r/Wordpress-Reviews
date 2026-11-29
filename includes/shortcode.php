@@ -41,9 +41,14 @@ function if_reviews_build_review( $id, $options = null ) {
 		$timestamp = (int) get_post_timestamp( $id );
 	}
 
-	// Reviews created before the checkbox existed stay visible.
-	$manual_display = ( '' === $display || '1' === $display );
-	$auto_hidden    = if_reviews_is_auto_hidden( $rating, $options );
+	// Reviews created before the setting existed stay visible. A hidden
+	// review always has a moderation reason (see if_reviews_hide_reasons()).
+	$shown  = ( '' === $display || '1' === $display );
+	$reason = $shown ? '' : (string) get_post_meta( $id, '_if_hidden_reason', true );
+
+	if ( ! $shown && ! isset( if_reviews_hide_reasons()[ $reason ] ) ) {
+		$reason = IF_REVIEWS_REASON_NEEDED;
+	}
 
 	$terms      = get_the_terms( $id, 'if_review_category' );
 	$categories = is_array( $terms ) ? wp_list_pluck( $terms, 'slug' ) : array();
@@ -57,9 +62,8 @@ function if_reviews_build_review( $id, $options = null ) {
 		'rating'         => $rating,
 		'text'           => (string) get_post_meta( $id, '_if_review_text', true ),
 		'url'            => if_reviews_sanitize_url( get_post_meta( $id, '_if_review_url', true ) ),
-		'display'        => $manual_display && ! $auto_hidden,
-		'manual_display' => $manual_display,
-		'auto_hidden'    => $auto_hidden,
+		'display'        => $shown,
+		'hidden_reason'  => $reason,
 		'pinned'         => ( '1' === get_post_meta( $id, '_if_pinned', true ) ),
 		'categories'     => array_values( $categories ),
 		'source'         => if_reviews_slim_source( if_reviews_get_review_source( $id ) ),
@@ -394,6 +398,77 @@ function if_reviews_filter_reviews( $reviews, $sources = array(), $categories = 
 }
 
 /**
+ * Hidden reviews in a set, counted by reason.
+ *
+ * @param array[] $reviews Review arrays.
+ * @return array<string, int> reason => count
+ */
+function if_reviews_withheld_counts( $reviews ) {
+
+	$counts = array();
+
+	foreach ( $reviews as $review ) {
+		if ( ! $review['display'] ) {
+			$reason            = ! empty( $review['hidden_reason'] ) ? $review['hidden_reason'] : IF_REVIEWS_REASON_NEEDED;
+			$counts[ $reason ] = isset( $counts[ $reason ] ) ? $counts[ $reason ] + 1 : 1;
+		}
+	}
+
+	return $counts;
+}
+
+/**
+ * Tell visitors how many reviews are not shown and why, whenever any are
+ * hidden: "2 reviews are not shown: 1 spam or fake, 1 duplicate. The
+ * rating and review count include them."
+ *
+ * @param array<string, int> $withheld From if_reviews_withheld_counts().
+ */
+function if_reviews_render_withheld_note( $withheld ) {
+
+	$total = array_sum( $withheld );
+
+	if ( $total < 1 ) {
+		return;
+	}
+
+	$phrases = array(
+		'spam'      => __( 'spam or fake', 'if-reviews' ),
+		'abusive'   => __( 'abusive or offensive', 'if-reviews' ),
+		'personal'  => __( 'containing personal information', 'if-reviews' ),
+		'unrelated' => __( 'not about this business', 'if-reviews' ),
+		'duplicate' => __( 'duplicate', 'if-reviews' ),
+	);
+
+	// Same order every time: the reasons as listed, "reason needed" last.
+	$order    = array_merge( array_keys( $phrases ), array( IF_REVIEWS_REASON_NEEDED ) );
+	$withheld = array_merge( array_intersect_key( array_flip( $order ), $withheld ), $withheld );
+
+	$parts = array();
+	foreach ( $withheld as $reason => $count ) {
+		$parts[] = isset( $phrases[ $reason ] )
+			/* translators: 1: number of reviews, 2: reason, e.g. "spam or fake" */
+			? sprintf( __( '%1$d %2$s', 'if-reviews' ), $count, $phrases[ $reason ] )
+			/* translators: %d: number of reviews */
+			: sprintf( _n( '%d awaiting a moderation reason', '%d awaiting a moderation reason', $count, 'if-reviews' ), $count );
+	}
+	?>
+	<p class="if-reviews-withheld">
+		<?php
+		echo esc_html(
+			sprintf(
+				/* translators: 1: number of reviews not shown, 2: list of reasons with counts */
+				_n( '%1$d review is not shown: %2$s.', '%1$d reviews are not shown: %2$s.', $total, 'if-reviews' ),
+				$total,
+				wp_sprintf( '%l', $parts )
+			) . ' ' . __( 'The rating and review count include them.', 'if-reviews' )
+		);
+		?>
+	</p>
+	<?php
+}
+
+/**
  * Count, average and source breakdown for a set of reviews.
  *
  * @param array[] $reviews Review arrays.
@@ -581,7 +656,8 @@ function if_reviews_shortcode( $atts = array() ) {
 		return '';
 	}
 
-	$stats = if_reviews_calculate_stats( $reviews );
+	$stats    = if_reviews_calculate_stats( $reviews );
+	$withheld = if_reviews_withheld_counts( $reviews );
 
 	// Random order: a fresh seed per page view, carried into "Show more"
 	// requests; with page numbers, one seed per day so pages stay consistent.
@@ -604,9 +680,11 @@ function if_reviews_shortcode( $atts = array() ) {
 		$current_page = min( $total_pages, if_reviews_current_page() );
 		$displayed    = array_slice( $displayed, ( $current_page - 1 ) * $paginate, $paginate );
 
-	} elseif ( $limit > 0 && ( ! $show_more || 'carousel' === $layout ) ) {
+	} elseif ( $limit > 0 && ( ! $show_more || 'carousel' === $layout ) && 'highest' !== $order ) {
 
-		// A fixed number of reviews.
+		// A fixed number of reviews. Not with "highest rating first": a
+		// fixed cut-off there would show only the best reviews, so that
+		// order always lets visitors load the rest.
 		$displayed = array_slice( $displayed, 0, $limit );
 
 	} else {
@@ -742,6 +820,8 @@ function if_reviews_shortcode( $atts = array() ) {
 		<?php endif; ?>
 
 		<?php
+		if_reviews_render_withheld_note( $withheld );
+
 		if ( $show_header && 'bottom' === $position ) {
 			if_reviews_render_header( $stats, $title, $options );
 		}

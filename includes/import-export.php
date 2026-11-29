@@ -26,7 +26,8 @@ function if_reviews_csv_columns() {
 		'review_url'    => __( 'Link to the original review. Optional.', 'if-reviews' ),
 		'categories'    => __( 'Category names separated by | (vertical bar), e.g. Mortgages|Insurance. Created if they do not exist. Optional.', 'if-reviews' ),
 		'pinned'        => __( 'yes to pin the review to the top. Blank means no.', 'if-reviews' ),
-		'display'       => __( 'yes or no. Blank means yes.', 'if-reviews' ),
+		'display'       => __( 'yes or no. Blank means yes. "no" needs a hidden_reason; without one the review is imported as shown.', 'if-reviews' ),
+		'hidden_reason' => __( 'Why the review is hidden, when display is "no": spam, abusive, personal, unrelated or duplicate. A review can never be hidden for its rating.', 'if-reviews' ),
 		'status'        => __( 'publish or draft. Blank means publish.', 'if-reviews' ),
 	);
 }
@@ -60,6 +61,8 @@ function if_reviews_csv_aliases() {
 		'service'       => 'categories',
 		'pin'           => 'pinned',
 		'featured'      => 'pinned',
+		'reason'        => 'hidden_reason',
+		'hide_reason'   => 'hidden_reason',
 	);
 }
 
@@ -269,6 +272,7 @@ function if_reviews_write_csv( $out ) {
 			'categories'    => is_array( $terms ) ? implode( '|', wp_list_pluck( $terms, 'name' ) ) : '',
 			'pinned'        => ( '1' === get_post_meta( $id, '_if_pinned', true ) ) ? 'yes' : 'no',
 			'display'       => ( '' === $display || '1' === $display ) ? 'yes' : 'no',
+			'hidden_reason' => if_reviews_hidden_reason( $id ),
 			'status'        => get_post_status( $id ),
 		);
 
@@ -292,8 +296,8 @@ function if_reviews_handle_csv_template() {
 	$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
 
 	fputcsv( $out, array_keys( if_reviews_csv_columns() ), ',', '"', '' );
-	fputcsv( $out, array( 'Alex T', '2026-08-14', '5', 'Clear advice and quick to respond.', 'google', '', 'https://www.google.com/maps/place/example', 'Mortgages', 'yes', 'yes', 'publish' ), ',', '"', '' );
-	fputcsv( $out, array( 'Sam Lee', '2026-06-02', '8/10', 'Very helpful through a complicated process.', 'Tripadvisor', '', '', 'Insurance|Mortgages', '', 'yes', 'publish' ), ',', '"', '' );
+	fputcsv( $out, array( 'Alex T', '2026-08-14', '5', 'Clear advice and quick to respond.', 'google', '', 'https://www.google.com/maps/place/example', 'Mortgages', 'yes', 'yes', '', 'publish' ), ',', '"', '' );
+	fputcsv( $out, array( 'Sam Lee', '2026-06-02', '8/10', 'Very helpful through a complicated process.', 'Tripadvisor', '', '', 'Insurance|Mortgages', '', 'yes', '', 'publish' ), ',', '"', '' );
 
 	fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 	exit;
@@ -519,6 +523,15 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
 
 		$url     = if_reviews_sanitize_url( $get( 'review_url' ) );
 		$display = if_reviews_parse_yes_no( $get( 'display' ), true ) ? '1' : '0';
+		$reason  = '1' === $display ? '' : if_reviews_csv_hidden_reason( $get( 'hidden_reason' ) );
+
+		// Hidden only with an allowed reason ("reason needed" is kept as
+		// it is, from a file exported by this plugin); otherwise shown.
+		if ( '0' === $display && '' === $reason ) {
+			$display = '1';
+			/* translators: %d: CSV line number */
+			$errors[] = sprintf( __( 'Line %d: display is "no" but there is no valid hidden_reason (spam, abusive, personal, unrelated or duplicate); imported as shown.', 'if-reviews' ), $line );
+		}
 		$pinned  = if_reviews_parse_yes_no( $get( 'pinned' ), false ) ? '1' : '0';
 		$status  = ( 'draft' === strtolower( trim( $get( 'status' ) ) ) ) ? 'draft' : 'publish';
 
@@ -555,6 +568,7 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
 						'_if_source_label'       => 'other' === $source_key ? $source_label : '',
 						'_if_review_url'         => $url,
 						'_if_display_on_website' => $display,
+						'_if_hidden_reason'      => $reason,
 						'_if_pinned'             => $pinned,
 					),
 				)
@@ -593,6 +607,30 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
 		'error_count' => $error_count,
 		'errors'      => $errors,
 	);
+}
+
+/**
+ * A hidden_reason cell as a reason key: the key itself or its label, in any
+ * case. '' when it isn't one of the allowed reasons.
+ *
+ * @param string $value Cell value.
+ * @return string
+ */
+function if_reviews_csv_hidden_reason( $value ) {
+
+	$value = strtolower( trim( (string) $value ) );
+
+	if ( IF_REVIEWS_REASON_NEEDED === $value ) {
+		return IF_REVIEWS_REASON_NEEDED;
+	}
+
+	foreach ( if_reviews_hide_reasons() as $key => $label ) {
+		if ( $value === $key || $value === strtolower( $label ) ) {
+			return $key;
+		}
+	}
+
+	return '';
 }
 
 /**

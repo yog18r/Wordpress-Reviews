@@ -151,7 +151,7 @@ switch ( $phase ) {
 		$result = if_reviews_google_apply_plan( $plan, array( 'g-new1' => 'link:' . $aisha, 'g-new2' => 'bogus' ) );
 		if_reviews_google_record_result( $result );
 		ifr_check( 'g-new1' === get_post_meta( $aisha, '_if_google_review_id', true ), 'manual link applied' );
-		ifr_check( 6 === $result['imported'] + $result['linked'] && 0 === $result['skipped'], 'unknown decision falls back to the default (' . wp_json_encode( $result ) . ')' );
+		ifr_check( 6 === $result['imported'] + $result['linked'] && 0 === $result['hidden'], 'unknown decision falls back to the default (' . wp_json_encode( $result ) . ')' );
 
 		/* Later sync: edit, removal, new review. */
 		update_option( 'ifr_mock_fixture', 2 );
@@ -318,6 +318,69 @@ switch ( $phase ) {
 		$card = ob_get_clean();
 		ifr_check( false !== strpos( $card, 'example.com/r/1' ) && false === strpos( $card, 'review by' ), 'no reviewer suffix when the name is empty' );
 		ifr_check( false !== strpos( file_get_contents( IF_REVIEWS_PATH . 'assets/css/reviews.css' ), 'currentColor 90%, transparent' ), 'theme scheme meta text at 90% strength' );
+
+		/* 3.0.0: no hiding by rating; hiding needs a reason; visitors are told. */
+		$mod_a = ifr_review( 'Mod Spam', 1, 'Buy cheap pills', '2026-04-01', 'direct' );
+		$mod_b = ifr_review( 'Mod Dup', 2, 'Same again', '2026-04-02', 'direct' );
+		$mod_c = ifr_review( 'Mod Fine', 1, 'Slow to reply.', '2026-04-03', 'direct' );
+		foreach ( array( $mod_a, $mod_b, $mod_c ) as $mod_id ) {
+			wp_set_object_terms( $mod_id, 'moderation-test', 'if_review_category' );
+		}
+		ifr_check( ! if_reviews_set_visibility( $mod_c, 'low-rating' ) && '' === if_reviews_hidden_reason( $mod_c ), 'hiding without an allowed reason is refused' );
+		ifr_check( ! if_reviews_set_visibility( $mod_c, IF_REVIEWS_REASON_NEEDED ), '"reason needed" cannot be chosen' );
+		if_reviews_set_visibility( $mod_a, 'spam' );
+		if_reviews_set_visibility( $mod_b, 'duplicate' );
+		ifr_check( 'spam' === if_reviews_hidden_reason( $mod_a ) && '0' === get_post_meta( $mod_a, '_if_display_on_website', true ), 'hidden with a reason' );
+		$mod_html = do_shortcode( '[if_reviews category="moderation-test"]' );
+		preg_match( '#<p class="if-reviews-withheld">\s*(.*?)\s*</p>#s', $mod_html, $mod_note );
+		ifr_check( isset( $mod_note[1] ) && '2 reviews are not shown: 1 spam or fake and 1 duplicate. The rating and review count include them.' === $mod_note[1], 'visitors told how many are hidden and why (' . ( isset( $mod_note[1] ) ? $mod_note[1] : 'no note' ) . ')' );
+		ifr_check( false !== strpos( $mod_html, 'Mod Fine' ) && false === strpos( $mod_html, 'Buy cheap pills' ), 'the 1-star review without a reason stays shown' );
+		ifr_check( (bool) preg_match( '/if-reviews-score">1\.3</', $mod_html ), 'hidden reviews still count in the average' );
+		ifr_check( false === strpos( do_shortcode( '[if_reviews category="mortgages"]' ), 'not shown' ), 'no notice when nothing is hidden' );
+		if_reviews_set_visibility( $mod_b, '' );
+		ifr_check( '' === if_reviews_hidden_reason( $mod_b ) && '' === get_post_meta( $mod_b, '_if_hidden_reason', true ), 'showing again clears the reason' );
+		update_post_meta( $mod_c, '_if_display_on_website', '0' ); // As an earlier version left it.
+		ifr_check( 1 === if_reviews_mark_reasonless_hidden() && IF_REVIEWS_REASON_NEEDED === if_reviews_hidden_reason( $mod_c ), 'reviews hidden before 3.0.0 marked "reason needed"' );
+		ifr_check( false !== strpos( do_shortcode( '[if_reviews category="moderation-test"]' ), '1 awaiting a moderation reason' ), 'and visitors are told about them too' );
+		ifr_check( ! isset( if_reviews_sanitize_options( array( 'min_rating' => 4 ) )['min_rating'] ) && ! isset( if_reviews_default_options()['min_rating'] ), 'the low-rating filter setting is gone' );
+		$opts_before = get_option( 'if_reviews_options' );
+		update_option( 'if_reviews_options', array_merge( $opts_before, array( 'min_rating' => 4 ) ) );
+		update_option( 'if_reviews_version', '2.9.3' );
+		if_reviews_upgrade();
+		ifr_check( ! isset( get_option( 'if_reviews_options' )['min_rating'] ) && 4 === (int) get_option( 'if_reviews_rating_filter_removed' ), 'updating removes a saved filter and remembers to say so' );
+		delete_option( 'if_reviews_rating_filter_removed' );
+		update_option( 'if_reviews_version', IF_REVIEWS_VERSION );
+		ifr_check( false !== strpos( do_shortcode( '[if_reviews order="highest" limit="2" show_more="no"]' ), 'data-more-url=' ), 'highest-first always lets visitors load the rest' );
+		ifr_check( false === strpos( do_shortcode( '[if_reviews order="newest" limit="2" show_more="no"]' ), 'data-more-url=' ), 'other orders can still stop at the limit' );
+		$csv_fh = fopen( 'php://memory', 'w+' );
+		fwrite( $csv_fh, "reviewer_name,rating,review_text,display,hidden_reason\nCsv Hidden,1,Spam text,no,Spam or fake\nCsv NoReason,1,Bad service,no,\n" );
+		rewind( $csv_fh );
+		$csv = if_reviews_import_csv_stream( $csv_fh, false );
+		fclose( $csv_fh );
+		$csv_ids = get_posts( array( 'post_type' => 'if_review', 'post_status' => 'any', 'fields' => 'ids', 'posts_per_page' => -1, 'title' => 'Csv Hidden' ) );
+		$csv_ok  = get_posts( array( 'post_type' => 'if_review', 'post_status' => 'any', 'fields' => 'ids', 'posts_per_page' => -1, 'title' => 'Csv NoReason' ) );
+		ifr_check( 2 === $csv['imported'] && 'spam' === if_reviews_hidden_reason( $csv_ids[0] ) && '' === if_reviews_hidden_reason( $csv_ok[0] ) && 1 === $csv['error_count'], 'CSV: hidden only with a reason; without one, imported as shown and reported (' . wp_json_encode( $csv ) . ')' );
+		$gplan = array(
+			'reviews'  => array(
+				array( 'id' => 'g-mod1', 'name' => 'G Spam', 'rating' => 1, 'text' => 'spam', 'date' => '2026-01-01', 'updated' => '', 'default' => 'import' ),
+				array( 'id' => 'g-mod2', 'name' => 'G Low', 'rating' => 1, 'text' => 'bad', 'date' => '2026-01-01', 'updated' => '', 'default' => 'import' ),
+			),
+			'existing' => array(),
+			'matches'  => array(),
+		);
+		$gres = if_reviews_google_apply_plan( $gplan, array( 'g-mod1' => 'hide:spam', 'g-mod2' => 'hide:' . IF_REVIEWS_REASON_NEEDED ) );
+		$gmap = if_reviews_google_linked_ids();
+		ifr_check( 2 === $gres['imported'] && 1 === $gres['hidden'] && 'spam' === if_reviews_hidden_reason( $gmap['g-mod1'] ) && '' === if_reviews_hidden_reason( $gmap['g-mod2'] ), 'Google: every review imported; hidden only with an allowed reason (' . wp_json_encode( $gres ) . ')' );
+		if_reviews_google_update( array( 'skipped' => array( 'g-old-skip' ) ) );
+		$old_skip = if_reviews_google_build_plan( array( array( 'id' => 'g-old-skip', 'name' => 'Old Skip', 'rating' => 2, 'text' => 'meh', 'date' => '2025-01-01', 'updated' => '' ) ) );
+		ifr_check( 'hide:' . IF_REVIEWS_REASON_NEEDED === $old_skip['reviews'][0]['default'], 'reviews skipped by earlier versions are imported hidden, reason needed' );
+		set_transient( 'if_reviews_google_plan_' . get_current_user_id(), $old_skip, 600 );
+		ob_start();
+		if_reviews_google_render_preview();
+		$gprev = ob_get_clean();
+		ifr_check( false === strpos( $gprev, 'value="skip"' ) && false !== strpos( $gprev, 'value="hide:spam"' ), 'preview offers moderation reasons, not Skip' );
+		delete_transient( 'if_reviews_google_plan_' . get_current_user_id() );
+		if_reviews_google_update( array( 'skipped' => array() ) );
 
 		/* Modern Web Guidance fixes (2.9.1). */
 		$long = array_merge( $sample, array( 'name' => 'Suzy H', 'text' => str_repeat( 'Lovely service and clear advice throughout. ', 12 ) ) );

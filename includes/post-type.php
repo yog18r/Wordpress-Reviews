@@ -191,16 +191,13 @@ function if_reviews_admin_column_content( $column, $post_id ) {
 			break;
 
 		case 'if_shown':
-			$shown  = get_post_meta( $post_id, '_if_display_on_website', true );
-			$shown  = ( '' === $shown || '1' === $shown );
-			$rating = (int) get_post_meta( $post_id, '_if_rating', true );
+			$reason = if_reviews_hidden_reason( $post_id );
 
-			if ( if_reviews_is_auto_hidden( $rating ) ) {
-				echo '<span class="if-admin-hidden" title="' . esc_attr__( 'Hidden by "Automatically hide low ratings" in Display Settings', 'if-reviews' ) . '">' . esc_html__( 'Auto-hidden', 'if-reviews' ) . '</span>';
-			} elseif ( ! $shown ) {
-				echo '<span class="if-admin-hidden">' . esc_html__( 'Hidden', 'if-reviews' ) . '</span>';
-			} else {
+			if ( '' === $reason ) {
 				esc_html_e( 'Yes', 'if-reviews' );
+			} else {
+				/* translators: %s: why the review is hidden, e.g. Spam or fake */
+				echo '<span class="if-admin-hidden">' . esc_html( sprintf( __( 'Hidden: %s', 'if-reviews' ), if_reviews_hidden_reason_label( $reason ) ) ) . '</span>';
 			}
 			break;
 
@@ -356,8 +353,8 @@ function if_reviews_bulk_actions( $actions ) {
 		$actions[ 'if_source_' . $key ] = sprintf( __( 'Set source: %s', 'if-reviews' ), $source['label'] );
 	}
 
+	// Hiding needs a reason, so it is done review by review, not in bulk.
 	$actions['if_show']  = __( 'Show on website', 'if-reviews' );
-	$actions['if_hide']  = __( 'Hide from website', 'if-reviews' );
 	$actions['if_pin']   = __( 'Pin to the top', 'if-reviews' );
 	$actions['if_unpin'] = __( 'Unpin', 'if-reviews' );
 
@@ -392,11 +389,11 @@ function if_reviews_handle_bulk_actions( $redirect, $action, $post_ids ) {
 			}
 		}
 
-	} elseif ( 'if_show' === $action || 'if_hide' === $action ) {
+	} elseif ( 'if_show' === $action ) {
 
 		foreach ( $post_ids as $post_id ) {
 			if ( current_user_can( 'edit_post', $post_id ) ) {
-				update_post_meta( $post_id, '_if_display_on_website', 'if_show' === $action ? '1' : '0' );
+				if_reviews_set_visibility( $post_id, '' );
 				$changed++;
 			}
 		}
@@ -457,7 +454,7 @@ function if_reviews_admin_styles() {
 	$css = '.if-admin-stars{color:#f5a623;letter-spacing:1px;font-size:15px}'
 		. '.if-admin-hidden{color:#a7aaad}'
 		. '.if-admin-warn{color:#b32d2e;font-weight:600}'
-		. '.column-if_rating{width:110px}.column-if_shown{width:80px}'
+		. '.column-if_rating{width:110px}.column-if_shown{width:170px}'
 		. '.if-review-fields .if-field{margin:0 0 18px}'
 		. '.if-review-fields label strong{display:block;margin-bottom:4px}'
 		. '.if-review-fields .description{margin-top:4px}';
@@ -465,3 +462,49 @@ function if_reviews_admin_styles() {
 	wp_add_inline_style( 'common', $css );
 }
 add_action( 'admin_enqueue_scripts', 'if_reviews_admin_styles' );
+
+/**
+ * Notices after updating to 3.0.0, on the plugin's own screens: reviews
+ * hidden without a reason, and the removed automatic rating filter.
+ */
+function if_reviews_moderation_notices() {
+
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+	if ( ! $screen || 'if_review' !== $screen->post_type || ! current_user_can( 'edit_others_posts' ) ) {
+		return;
+	}
+
+	$needed = get_posts(
+		array(
+			'post_type'      => 'if_review',
+			'post_status'    => 'any',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- admin screens only.
+				array(
+					'key'   => '_if_hidden_reason',
+					'value' => IF_REVIEWS_REASON_NEEDED,
+				),
+			),
+		)
+	);
+
+	if ( $needed ) {
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Some reviews were hidden before hiding needed a reason. Open each one marked "Hidden: Reason needed" in the Shown column and choose why it is hidden (spam, abusive, personal information, not about this business, or duplicate), or show it again. Until then, visitors are told these reviews are not shown.', 'if-reviews' ) . '</p></div>';
+	}
+
+	$min = (int) get_option( 'if_reviews_rating_filter_removed', 0 );
+
+	if ( $min > 0 ) {
+		echo '<div class="notice notice-info is-dismissible if-reviews-filter-removed"><p>' . esc_html(
+			sprintf(
+				/* translators: %d: the old minimum star rating */
+				__( 'The "Automatically hide low ratings" setting has been removed: hiding reviews because of their rating misleads visitors and is not allowed under consumer law in many countries. Reviews rated below %d stars that it hid are shown again. A review can still be hidden for being spam, abusive, personal information, not about this business, or a duplicate.', 'if-reviews' ),
+				$min
+			)
+		) . '</p></div>';
+		delete_option( 'if_reviews_rating_filter_removed' );
+	}
+}
+add_action( 'admin_notices', 'if_reviews_moderation_notices' );

@@ -21,14 +21,14 @@ Add each review in wp-admin, by hand, from a CSV file or with the optional Googl
 
 <img src="assets/screenshots/screenshot-3.png" alt="The Reviews list in wp-admin with reviewer, rating, source, review date and shown columns, a source filter and bulk actions" width="800">
 
-*The Reviews screen in wp-admin: sortable rating and date, a source filter, and bulk actions to re-tag or hide many reviews at once.*
+*The Reviews screen in wp-admin: sortable rating and date, a source filter, and bulk actions to re-tag, show or pin many reviews at once.*
 
 ## Use it honestly
 
 The plugin is arranged so the easy path is also the truthful one.
 
 - **Add every review you receive, including the unfavourable ones.** The header's average and count are calculated from all published reviews, not just the visible ones.
-- **Hide, don't delete.** Untick "Display this review on the website" to keep a review off the cards. It stays in WordPress and still counts toward the average and the count.
+- **Every review is shown.** A review can be hidden only for a moderation reason unrelated to its rating (spam or fake, abusive or offensive, personal information, not about this business, duplicate). Visitors are told how many are not shown and why, and hidden reviews still count toward the average and the count.
 - **Label sources accurately.** The header says "Google Reviews" only when every review in that shortcode is marked as a Google review. Otherwise it lists the mix: "24 reviews from Google, Facebook, and direct feedback".
 - **Copy, don't edit.** Paste the review text as written.
 - **No review schema, on purpose.** The plugin outputs plain HTML with no `Review` or `AggregateRating` structured data. Google does not show stars for reviews a business publishes about itself, so the markup would gain nothing and risks a penalty. The stars beside your business in search come from your Google Business Profile.
@@ -37,14 +37,14 @@ Consumer protection law in many countries (the Australian Consumer Law, the US F
 
 ## Features
 
-- **Reviews** screen in wp-admin with name, date, rating, source, text and a show/hide toggle. Sortable columns, a source filter and bulk actions for sites with many reviews.
+- **Reviews** screen in wp-admin with name, date, rating, source, text and moderation with a required reason. Sortable columns, a source filter and bulk actions for sites with many reviews.
 - **Per-review source badges.** Built in: Google, Facebook, Trustpilot, Yelp, ProductReview.com.au, Direct, Other (custom label). Add more with a filter.
 - **Honest summary header** with fractionally filled stars and an automatic description of the sources, or your own title.
 - **Three layouts**: grid (1 to 4 columns), list, carousel. Limit the count with a "Show more" button, cut long reviews with "Read more". Sort newest, oldest, highest or random.
 - **CSV import and export** with a template, fraction-to-stars conversion (8/10 → 4 stars) and duplicate skipping.
 - **Optional Google Business Profile import** through your own Google Cloud project: every review from one location, matched against reviews you had already entered, kept current when reviewers edit, flagged when Google removes one. Off until connected.
 - **A block for the block editor** with a live preview, plus the shortcode for widgets and templates.
-- **Optional link to the original review** on each card, and an opt-in setting to automatically hide low ratings from the cards while still counting them in the header.
+- **Optional link to the original review** on each card.
 - **"Leave us a review" buttons** to your review page on each platform, with guidance on finding the direct links. Off by default; also available on their own via `[if_reviews_buttons]`.
 - **Categories** to show the right reviews on each page, **pinned reviews**, **numbered pagination** and **carousel autoplay** for large sets.
 - **Featured Review** and **Rating Badge** blocks and shortcodes for landing pages, headers and footers.
@@ -81,7 +81,7 @@ In the block editor, use the **Reviews**, **Featured Review** and **Rating Badge
 
 ## Importing reviews
 
-Reviews → Import / Export. Download the template, fill in one review per row and upload it. Only `reviewer_name` and `rating` are required; `review_date`, `review_text`, `source`, `source_label`, `review_url`, `categories`, `pinned`, `display` and `status` are optional. Rows that match an existing review (same name, date and text) are skipped, so a corrected file can be re-imported. Export gives you the same format back as a backup.
+Reviews → Import / Export. Download the template, fill in one review per row and upload it. Only `reviewer_name` and `rating` are required; `review_date`, `review_text`, `source`, `source_label`, `review_url`, `categories`, `pinned`, `display`, `hidden_reason` (required when display is "no") and `status` are optional. Rows that match an existing review (same name, date and text) are skipped, so a corrected file can be re-imported. Export gives you the same format back as a backup.
 
 ## Google Business Profile import
 

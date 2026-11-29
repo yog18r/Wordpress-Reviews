@@ -5,7 +5,7 @@ Tags: reviews, testimonials, google reviews, shortcode, star rating
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.3
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,34 +19,31 @@ Candid Reviews is a small, dependency-free way to display customer reviews on a 
 
 = Use it honestly =
 
-The plugin is built around one principle: the summary your visitors see should be true. The tools are arranged so that the easy path is also the honest one.
+The plugin is built around one principle: the summary your visitors see should be true.
 
 * **Add every review you receive, including the unfavourable ones.** The overall rating and review count in the header are calculated from all published reviews, not just the ones on display.
-* **Hide, don't delete.** Each review has a "Display this review on the website" checkbox. Untick it to keep a review off the cards. It stays in WordPress and still counts toward the average and the count, so a 4.6 remains a 4.6 whether or not the two-star review is visible.
-* **Label sources accurately.** Only mark a review as a Google review if it was left on Google. If every review came from Google the header reads "Google Reviews"; if they came from several places it says so, for example "24 reviews from Google, Facebook, and direct feedback".
-* **Copy, don't edit.** Paste review text exactly as the reviewer wrote it, and use the same form of their name they used publicly.
-* **Link to the original.** Each review can carry a link to where it was left, shown as "View on Google" on the card, so visitors can check it for themselves.
+* **Every review is shown.** A review can be kept off the website only for a moderation reason that has nothing to do with its rating: spam or fake, abusive or offensive, containing personal information, not about this business, or a duplicate. Visitors are told how many reviews are not shown and why, and hidden reviews still count toward the average and the count. There is no way to hide a review for being negative.
+* **Label sources accurately.** The header says "Google Reviews" only when every review came from Google; otherwise it names the mix.
+* **Copy, don't edit,** and **link to the original** ("View on Google") so visitors can check.
 
-An opt-in setting hides reviews below a chosen star rating automatically. It is off by default and works like hiding by hand: those reviews still count in the header.
-
-Consumer protection law in many countries, including the Australian Consumer Law, the United States FTC rule on consumer reviews and the United Kingdom's Digital Markets, Competition and Consumers Act, treats fabricated, edited or selectively presented reviews as misleading conduct. WP Reviews gives you the means to present reviews properly. Using it truthfully is your responsibility.
+Consumer law in many countries, including the Australian Consumer Law, the US FTC rule on consumer reviews and the UK's Digital Markets, Competition and Consumers Act, treats fabricated, edited or selectively presented reviews as misleading. Candid Reviews makes the honest presentation the only one available; entering reviews truthfully is your responsibility.
 
 = Features =
 
-* A **Reviews** screen in wp-admin with reviewer name, review date, star rating, source, review text and a show/hide toggle.
+* A **Reviews** screen in wp-admin with reviewer name, review date, star rating, source, review text, and moderation for spam, abuse, personal information, unrelated reviews and duplicates.
 * **Per-review source** with a small badge on each card. Built in: Google, Facebook, Trustpilot, Yelp, ProductReview.com.au, Direct and Other (with your own label). Developers can add more with a filter.
 * **Honest summary header**: average rating with fractionally filled stars, total count, and an automatic description of the sources. Set your own title if you prefer ("What our clients say").
 * **Three layouts**: grid (1 to 4 columns), list, and a touch-friendly carousel with previous/next buttons.
-* **Built for many reviews**: show a limited number with a "Show more" button, cut long reviews with "Read more" at a length you choose, sort by newest, oldest, highest or random, filter by source, and manage the admin list with sortable columns, a source filter and bulk actions.
+* **Built for many reviews**: "Show more" and "Read more", sorting, source filters, and an admin list with sortable columns and bulk actions.
 * **CSV import and export**: bring in years of reviews from a spreadsheet in one go (ratings such as 8/10 are converted, duplicates are skipped) and download everything as a backup.
 * **Optional Google Business Profile import** using your own Google Cloud project: pull every review from one location, match the ones you had already entered by hand, keep edited reviews current and flag the ones Google removes. Off until you connect it.
 * **A block for the block editor** with a live preview and all the display options in the sidebar, alongside the `[if_reviews]` shortcode for widgets and templates.
-* **Optional link to the original review** on each card, and an opt-in setting to hide reviews below a chosen star rating (they still count in the header).
+* **Optional link to the original review** on each card, so visitors can check it for themselves.
 * **"Leave us a review" buttons** linking straight to your review page on each platform, with built-in guidance on where to find those links. Off until you tick "Show buttons" and add a link.
 * **Categories** to group reviews by service or product and show the right ones on each page, **pinned reviews** that stay at the top, and **numbered pagination** for large sets.
 * **Featured Review** and **Rating Badge** blocks (and shortcodes) for landing pages, headers and footers.
-* **Styling without CSS**: one-click style presets with a live preview; a "Match my theme" colour scheme that follows your theme's colours and its light/dark switch, plus light, dark and follow-the-device schemes, each with its own card, star and accent colours; card styles (soft shadow, outlined, flat, minimal); spacing and text size; separate star and accent colours; summary above, below or beside the reviews; left, centred or right alignment; avatar shapes; corner radius and a cycling avatar palette. Scheme, card style and spacing can also be set per shortcode or block.
-* **Lightweight and scoped**: one small stylesheet and one small script, loaded only on pages that render the shortcode. No jQuery, no tracking, and no external requests apart from the update check, unless you connect Google.
+* **Styling without CSS**: presets with a live preview; a "Match my theme" scheme that follows your theme and its dark mode, plus light, dark and device schemes with their own colours; card styles, spacing, text size, alignment, summary position and avatar shapes, also set per shortcode or block.
+* **Lightweight and scoped**: one small stylesheet and one small script, loaded only where reviews are shown. No jQuery, no tracking, and no external requests <!-- github -->apart from the update check <!-- /github -->unless you connect Google.
 <!-- github -->
 * **Automatic updates** from the project's GitHub releases, shown on the Plugins screen like any other plugin.
 <!-- /github -->
@@ -101,7 +98,7 @@ Reviews → Display Settings → "Leave us a review" buttons. Tick "Show buttons
 
 = Import and export =
 
-Reviews → Import / Export. Export downloads every review, including hidden ones and drafts, as a CSV file. Import takes a CSV with a header row. Only `reviewer_name` and `rating` are required; the optional columns are `review_date`, `review_text`, `source`, `source_label`, `review_url`, `categories`, `pinned`, `display` and `status`. Download the template from the page to get started. Ratings written as fractions (4/5, 8/10) are converted to stars, platform names are matched to sources, and rows that match an existing review are skipped so a corrected file can be re-imported safely.
+Reviews → Import / Export. Export downloads every review, including hidden ones and drafts, as a CSV file. Import takes a CSV with a header row. Only `reviewer_name` and `rating` are required; the optional columns are `review_date`, `review_text`, `source`, `source_label`, `review_url`, `categories`, `pinned`, `display`, `hidden_reason` and `status`. Download the template from the page to get started. Ratings written as fractions (4/5, 8/10) are converted to stars, platform names are matched to sources, and rows that match an existing review are skipped so a corrected file can be re-imported safely.
 
 = Google Business Profile import =
 
@@ -113,7 +110,7 @@ To keep the connection from expiring, set the consent screen audience to Interna
 
 The first sync is a preview. Reviews already on the site with the source "Google" are matched to the profile by reviewer name, rating and text, and you approve each match before anything changes, so reviews you entered by hand are linked, not duplicated. After that, "Sync now" or the optional daily sync imports new reviews and updates edited ones. Linked reviews take Google's reviewer name, rating, text and date; showing, hiding, pinning and categories stay as you set them. A new Google review that closely matches an unlinked review on the site is linked automatically, so click "Preview sync" first if you want to check. A review that disappears from Google is kept and marked "No longer on Google" in the Reviews list.
 
-All reviews on the profile are imported, low ratings included. Hide any you do not want shown; they still count in the header.
+All reviews on the profile are imported, low ratings included. A review can be imported as hidden only for one of the moderation reasons (spam, abusive, personal information, not about this business, duplicate); it still counts in the header, and visitors are told it is not shown.
 
 The Client ID, Client Secret and Google connection are stored encrypted (see the FAQ on security).
 
@@ -218,17 +215,17 @@ Google's sign-in returns to your site with a one-time code in the address. It ex
 Updates are installed only from the `if-reviews.zip` file of a published GitHub release, and releases cannot be changed once published. Each release is signed by GitHub, and you can check a downloaded file with the GitHub command line tool: `gh release verify-asset v2.9.1 if-reviews.zip -R yog18r/Wordpress-Reviews`. On sites where you want to review every release first, turn automatic plugin updates off for Candid Reviews and update by hand.
 
 <!-- /github -->
-= How do I hide a bad review without affecting the rating? =
+= Can I hide a bad review? =
 
-Edit the review and untick "Display this review on the website". It leaves the cards but still counts toward the average and review count in the header; removing it from the maths would make the summary untrue. To hide or show many at once, use the bulk actions on the Reviews list.
+Not for being bad. Hiding negative reviews misleads visitors, and consumer law in many countries (including the US FTC rule on consumer reviews and the Australian Consumer Law) treats it as deceptive. A review can be hidden only if it is spam or fake, abusive or offensive, contains personal information, is not about this business, or is a duplicate: choose the reason under "On the website" when editing it. Hidden reviews still count toward the average and review count, and the widget tells visitors how many are not shown and why. If a review is unfair, the honest response is a public reply on the platform where it was left.
 
 = Why does the header say "Reviews" and not "Google Reviews"? =
 
 The header names a platform only when every review in that shortcode came from it. Reviews created before version 2.0 have no source recorded and are treated as "Direct". Select them on the Reviews list and use the bulk action "Set source: Google" (or whichever applies).
 
-= Can I hide every review below a certain rating automatically? =
+= Can I show only my best reviews? =
 
-Yes. Reviews → Display Settings → "Automatically hide low ratings" is off by default. Turn it on and reviews below your chosen rating leave the cards but still count in the header, like reviews you hide by hand. The Reviews list marks them "Auto-hidden". Be aware that showing only your best reviews beside an average is something consumer regulators look at.
+No. Earlier versions had an "Automatically hide low ratings" setting; 3.0.0 removed it, and the reviews it hid are shown again. You can sort by highest rating first, but visitors can always load the rest ("Show more" is always offered with that order), and you can pin or feature particular reviews.
 
 = How do I import reviews from a spreadsheet? =
 
@@ -281,10 +278,20 @@ No. The plugin declares its own update source, so WordPress will never offer an 
 1. The shortcode rendered as a grid, with the summary header and source badges.
 2. The same reviews as a carousel.
 3. The Reviews list in wp-admin with sortable rating and date columns, source filter and bulk actions.
-4. The review edit screen.
+4. The review edit screen, with the "On the website" moderation choice.
 5. Reviews → Display Settings.
 
 == Changelog ==
+
+= 3.0.0 =
+Reviews can no longer be hidden for their rating.
+
+* Removed: the "Automatically hide low ratings" setting. Reviews it hid are shown again, and a notice says so once.
+* Changed: hiding a review needs a reason that has nothing to do with its rating: spam or fake, abusive or offensive, personal information, not about this business, or duplicate. The "Display this review" checkbox is now an "On the website" choice, and the bulk "Hide" action is gone. Reviews hidden before 3.0.0 stay hidden, marked "Reason needed", until you choose a reason or show them.
+* New: when any reviews are hidden, the widget tells visitors how many and why ("2 reviews are not shown: 1 spam or fake, 1 duplicate. The rating and review count include them.").
+* Changed: Google import no longer offers "Skip": every review on the profile is imported, either shown or hidden for one of the reasons. Reviews skipped by earlier versions are imported hidden, marked "Reason needed".
+* Changed: CSV import needs a `hidden_reason` for rows with display "no"; without one the review is imported as shown. Export includes the column.
+* Changed: with "Highest rating first", a "Show more" button (or carousel loading) is always offered, so visitors can reach every review.
 
 = 2.9.3 =
 * Fixed: Google reviews could be imported twice when a sync ran between Preview sync and Apply (the daily sync, or Sync now in another tab), or when Apply was sent from two tabs. Apply now checks what is already on the site rather than trusting the preview, a preview can only be applied once, and only one sync or Apply runs at a time.
@@ -449,6 +456,9 @@ Checked against Chrome's Modern Web Guidance; fixes from that review:
 * Initial release: Reviews custom post type, admin meta box, automatic initials and the `[if_reviews]` shortcode.
 
 == Upgrade Notice ==
+
+= 3.0.0 =
+Reviews can no longer be hidden for their rating. The automatic low-rating filter is removed (those reviews show again), hiding needs a moderation reason, and visitors are told when reviews are not shown. Reviews you hid before are marked "Reason needed" on the Reviews list.
 
 = 2.9.3 =
 Fixes Google reviews occasionally being imported twice when a sync and Apply overlapped.

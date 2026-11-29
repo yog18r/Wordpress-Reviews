@@ -1127,10 +1127,10 @@ function if_reviews_google_render_preview() {
 	$existing  = $plan['existing'];
 	$unmatched = $plan['unmatched_existing'];
 
-	$counts = array( 'import' => 0, 'link' => 0, 'update' => 0, 'same' => 0, 'skip' => 0 );
+	$counts = array( 'import' => 0, 'link' => 0, 'update' => 0, 'same' => 0, 'hide' => 0 );
 
 	foreach ( $reviews as $r ) {
-		$counts[ $r['default'] ]++;
+		$counts[ 0 === strpos( $r['default'], 'hide:' ) ? 'hide' : $r['default'] ]++;
 	}
 	?>
 	<h2><?php esc_html_e( 'Preview', 'if-reviews' ); ?></h2>
@@ -1148,7 +1148,18 @@ function if_reviews_google_render_preview() {
 			)
 		);
 		?>
-		<?php esc_html_e( 'Check the matches, change any action, then apply.', 'if-reviews' ); ?>
+		<?php
+		if ( $counts['hide'] > 0 ) {
+			echo ' ' . esc_html(
+				sprintf(
+					/* translators: %d: number of reviews */
+					_n( '%d review that was skipped before is imported as hidden, waiting for you to choose a reason (or show it).', '%d reviews that were skipped before are imported as hidden, waiting for you to choose a reason (or show them).', $counts['hide'], 'if-reviews' ),
+					$counts['hide']
+				)
+			);
+		}
+		?>
+		<?php esc_html_e( 'Check the matches, change any action, then apply. Every Google review is imported; one can only be kept off the website for one of the moderation reasons, never for its rating.', 'if-reviews' ); ?>
 	</p>
 
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="if-google-apply-form" class="if-reviews-once">
@@ -1237,7 +1248,14 @@ function if_reviews_google_render_preview() {
 								<?php if ( ! empty( $linkable ) ) : ?>
 									<option value="other"><?php esc_html_e( 'Link to another Google review on this site…', 'if-reviews' ); ?></option>
 								<?php endif; ?>
-								<option value="skip" <?php selected( 'skip', $default ); ?>><?php esc_html_e( 'Skip (do not import)', 'if-reviews' ); ?></option>
+								<optgroup label="<?php esc_attr_e( 'Import, but hidden because it is:', 'if-reviews' ); ?>">
+									<?php foreach ( if_reviews_hide_reasons() as $reason_key => $reason_label ) : ?>
+										<option value="<?php echo esc_attr( 'hide:' . $reason_key ); ?>" <?php selected( 'hide:' . $reason_key, $default ); ?>><?php echo esc_html( $reason_label ); ?></option>
+									<?php endforeach; ?>
+								</optgroup>
+								<?php if ( 'hide:' . IF_REVIEWS_REASON_NEEDED === $default ) : ?>
+									<option value="<?php echo esc_attr( $default ); ?>" selected><?php esc_html_e( 'Import, hidden (reason needed)', 'if-reviews' ); ?></option>
+								<?php endif; ?>
 							</select>
 							<?php if ( ! empty( $linkable ) ) : ?>
 								<input type="text" class="if-google-link-other regular-text" list="if-google-linkable" hidden style="margin-top: 6px;" placeholder="<?php esc_attr_e( 'Type a name, then pick from the list', 'if-reviews' ); ?>" aria-label="<?php esc_attr_e( 'Review on this site to link to', 'if-reviews' ); ?>">
@@ -1846,7 +1864,7 @@ function if_reviews_google_similarity( $google, $local ) {
  *
  * @param array $google_reviews From if_reviews_google_fetch_reviews().
  * @return array {
- *   reviews:            Google reviews with 'default' (import|link|update|same|skip) and 'linked_post'.
+ *   reviews:            Google reviews with 'default' (import|link|update|same|hide:<reason>) and 'linked_post'.
  *   matches:            Google ID => list of [post_id, score, strong], best first.
  *   existing:           Local summaries keyed by post ID.
  *   unmatched_existing: Local post IDs with no link and no candidate.
@@ -1951,7 +1969,10 @@ function if_reviews_google_build_plan( $google_reviews ) {
 			$review['linked_post'] = $post_id;
 			$review['default']     = ( $existing[ $post_id ]['updated'] !== $review['updated'] ) ? 'update' : 'same';
 		} elseif ( isset( $skipped[ $review['id'] ] ) ) {
-			$review['default'] = 'skip';
+			// Skipped by a version before 3.0.0, when a review could be left
+			// out entirely. Every review is now imported; this one hidden
+			// until someone gives a reason (or shows it).
+			$review['default'] = 'hide:' . IF_REVIEWS_REASON_NEEDED;
 		} elseif ( isset( $matches[ $review['id'] ] ) && $matches[ $review['id'] ][0]['strong'] ) {
 			$review['default'] = 'link';
 		} else {
@@ -1991,15 +2012,15 @@ function if_reviews_google_build_plan( $google_reviews ) {
  * Carry out a plan, with the owner's per-review decisions.
  *
  * @param array $plan      From if_reviews_google_build_plan().
- * @param array $decisions Google ID => import | skip | link:<post_id>. Missing IDs use the plan's default.
- * @return array Counts: total, imported, updated, linked, skipped, missing.
+ * @param array $decisions Google ID => import | hide:<reason> | link:<post_id>. Missing IDs use the plan's default.
+ * @return array Counts: total, imported, hidden (of those imported), updated, linked, missing, failed.
  */
 function if_reviews_google_apply_plan( $plan, $decisions = array() ) {
 
 	$g        = if_reviews_google_get();
 	$skipped  = array_flip( (array) $g['skipped'] );
 	$existing = $plan['existing'];
-	$result   = array( 'total' => count( $plan['reviews'] ), 'imported' => 0, 'updated' => 0, 'linked' => 0, 'skipped' => 0, 'missing' => 0, 'failed' => 0, 'error' => '' );
+	$result   = array( 'total' => count( $plan['reviews'] ), 'imported' => 0, 'hidden' => 0, 'updated' => 0, 'linked' => 0, 'missing' => 0, 'failed' => 0, 'error' => '' );
 	$seen     = array();
 	$taken    = array();
 
@@ -2025,8 +2046,10 @@ function if_reviews_google_apply_plan( $plan, $decisions = array() ) {
 
 		$decision = isset( $decisions[ $review['id'] ] ) ? $decisions[ $review['id'] ] : $review['default'];
 
-		// Anything other than the choices the preview offers means "use the default".
-		if ( ! in_array( $decision, array( 'import', 'skip', 'link' ), true ) && ! preg_match( '/^link:\d+$/', $decision ) ) {
+		// Anything other than the choices the preview offers means "use the
+		// default". "Reason needed" can only come from the plan itself.
+		$hide_choice = 0 === strpos( $decision, 'hide:' ) && isset( if_reviews_hide_reasons()[ substr( $decision, 5 ) ] );
+		if ( ! in_array( $decision, array( 'import', 'link' ), true ) && ! preg_match( '/^link:\d+$/', $decision ) && ! $hide_choice ) {
 			$decision = $review['default'];
 		}
 
@@ -2034,10 +2057,11 @@ function if_reviews_google_apply_plan( $plan, $decisions = array() ) {
 			$decision = isset( $plan['matches'][ $review['id'] ][0] ) ? 'link:' . $plan['matches'][ $review['id'] ][0]['post_id'] : 'import';
 		}
 
-		if ( 'skip' === $decision ) {
-			$skipped[ $review['id'] ] = true;
-			$result['skipped']++;
-			continue;
+		// Every Google review is imported. A hidden one carries its reason.
+		$hide_reason = '';
+		if ( 0 === strpos( $decision, 'hide:' ) ) {
+			$hide_reason = substr( $decision, 5 );
+			$decision    = 'import';
 		}
 
 		unset( $skipped[ $review['id'] ] );
@@ -2082,7 +2106,8 @@ function if_reviews_google_apply_plan( $plan, $decisions = array() ) {
 							'_if_source'             => 'google',
 							'_if_source_label'       => '',
 							'_if_review_url'         => '',
-							'_if_display_on_website' => '1',
+							'_if_display_on_website' => '' === $hide_reason ? '1' : '0',
+							'_if_hidden_reason'      => $hide_reason,
 							'_if_pinned'             => '0',
 							'_if_google_review_id'   => $review['id'],
 							'_if_google_updated'     => $review['updated'],
@@ -2096,6 +2121,9 @@ function if_reviews_google_apply_plan( $plan, $decisions = array() ) {
 				$result['failed']++;
 			} else {
 				$result['imported']++;
+				if ( '' !== $hide_reason ) {
+					$result['hidden']++;
+				}
 				$on_site[ $review['id'] ] = (int) $post_id;
 				$linked[ (int) $post_id ] = $review['id'];
 			}
@@ -2284,7 +2312,7 @@ function if_reviews_google_record_result( $result ) {
 	if_reviews_google_update(
 		array(
 			'last_sync'   => time(),
-			'last_result' => wp_parse_args( $result, array( 'total' => 0, 'imported' => 0, 'updated' => 0, 'linked' => 0, 'skipped' => 0, 'missing' => 0, 'failed' => 0, 'error' => '' ) ),
+			'last_result' => wp_parse_args( $result, array( 'total' => 0, 'imported' => 0, 'hidden' => 0, 'updated' => 0, 'linked' => 0, 'missing' => 0, 'failed' => 0, 'error' => '' ) ),
 		)
 	);
 }
@@ -2297,14 +2325,16 @@ function if_reviews_google_record_result( $result ) {
  */
 function if_reviews_google_describe_result( $result ) {
 	return sprintf(
-		/* translators: 1: imported, 2: updated, 3: linked, 4: skipped, 5: no longer on Google */
-		__( 'Sync finished: %1$d imported, %2$d updated, %3$d linked to existing reviews, %4$d skipped, %5$d no longer on Google.', 'if-reviews' ),
+		/* translators: 1: imported, 2: updated, 3: linked, 4: no longer on Google */
+		__( 'Sync finished: %1$d imported, %2$d updated, %3$d linked to existing reviews, %4$d no longer on Google.', 'if-reviews' ),
 		(int) $result['imported'],
 		(int) $result['updated'],
 		(int) $result['linked'],
-		(int) $result['skipped'],
 		(int) $result['missing']
-	) . if_reviews_google_describe_failed( $result );
+	) . ( ! empty( $result['hidden'] )
+		/* translators: %d: number of reviews */
+		? ' ' . sprintf( _n( '%d of the imported reviews is hidden for the reason you chose.', '%d of the imported reviews are hidden for the reasons you chose.', (int) $result['hidden'], 'if-reviews' ), (int) $result['hidden'] )
+		: '' ) . if_reviews_google_describe_failed( $result );
 }
 
 /**

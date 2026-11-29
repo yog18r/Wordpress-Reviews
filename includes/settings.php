@@ -94,7 +94,7 @@ function if_reviews_register_settings() {
 			'type'        => 'checkbox',
 			'label'       => __( '"Show more" button', 'if-reviews' ),
 			'text'        => __( 'Let visitors reveal the remaining reviews when a limit is set', 'if-reviews' ),
-			'description' => __( 'Untick to cut off strictly at the limit.', 'if-reviews' ),
+			'description' => __( 'Untick to cut off strictly at the limit. With "Highest rating first" the button is always offered, so visitors can reach every review.', 'if-reviews' ),
 		),
 		'order'             => array(
 			'type'    => 'select',
@@ -136,18 +136,6 @@ function if_reviews_register_settings() {
 			'type'  => 'checkbox',
 			'label' => __( 'Review source', 'if-reviews' ),
 			'text'  => __( 'Show where each review came from (for example "Google") under the reviewer\'s name', 'if-reviews' ),
-		),
-		'min_rating'        => array(
-			'type'        => 'select',
-			'label'       => __( 'Automatically hide low ratings', 'if-reviews' ),
-			'choices'     => array(
-				0 => __( 'Off: show every review you have not hidden yourself', 'if-reviews' ),
-				2 => __( 'Hide reviews rated below 2 stars', 'if-reviews' ),
-				3 => __( 'Hide reviews rated below 3 stars', 'if-reviews' ),
-				4 => __( 'Hide reviews rated below 4 stars', 'if-reviews' ),
-				5 => __( 'Hide reviews rated below 5 stars', 'if-reviews' ),
-			),
-			'description' => __( 'Reviews hidden this way still count toward the rating and review count in the header, exactly like reviews you hide by hand.', 'if-reviews' ),
 		),
 	);
 

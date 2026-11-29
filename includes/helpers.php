@@ -71,9 +71,6 @@ function if_reviews_default_options() {
 		'limit'             => 0,
 		'show_more'         => 1,
 		'order'             => 'newest',
-		// 0 = off; otherwise reviews rated below this many stars are hidden
-		// from the cards (they still count in the header).
-		'min_rating'        => 0,
 		// 0 = always show full text; otherwise characters before "Read more".
 		'excerpt_length'    => 0,
 		'show_review_links' => 1,
@@ -260,10 +257,6 @@ function if_reviews_sanitize_options( $input ) {
 	$output['limit'] = isset( $input['limit'] )
 		? max( 0, min( 500, absint( $input['limit'] ) ) )
 		: $defaults['limit'];
-
-	$min_rating = isset( $input['min_rating'] ) ? absint( $input['min_rating'] ) : 0;
-
-	$output['min_rating'] = ( $min_rating >= 2 && $min_rating <= 5 ) ? $min_rating : 0;
 
 	$output['excerpt_length'] = isset( $input['excerpt_length'] )
 		? max( 0, min( 5000, absint( $input['excerpt_length'] ) ) )
@@ -545,21 +538,88 @@ function if_reviews_assign_avatar_colors( $reviews, $options, $window = 1 ) {
 }
 
 /**
- * Whether a rating falls under the "hide reviews rated below" setting.
+ * The only reasons a review may be kept off the website. Each applies
+ * whatever the rating: a review is never hidden for being negative (see
+ * the US FTC rule on consumer reviews, 16 CFR 465.7, and the Australian
+ * and UK equivalents). Visitors are told how many are not shown, and why.
  *
- * @param int        $rating  1..5.
- * @param array|null $options Plugin options (loaded if omitted).
- * @return bool
+ * @return array<string, string> reason => label
  */
-function if_reviews_is_auto_hidden( $rating, $options = null ) {
+function if_reviews_hide_reasons() {
+	return array(
+		'spam'      => __( 'Spam or fake', 'if-reviews' ),
+		'abusive'   => __( 'Abusive or offensive', 'if-reviews' ),
+		'personal'  => __( 'Contains personal information', 'if-reviews' ),
+		'unrelated' => __( 'Not about this business', 'if-reviews' ),
+		'duplicate' => __( 'Duplicate', 'if-reviews' ),
+	);
+}
 
-	if ( null === $options ) {
-		$options = if_reviews_get_options();
+/**
+ * Reviews hidden before 3.0.0, when no reason was needed, keep this reason
+ * until someone chooses a real one. It can't be chosen for new hiding.
+ */
+define( 'IF_REVIEWS_REASON_NEEDED', 'reason_needed' );
+
+/**
+ * Why a review is hidden: a key of if_reviews_hide_reasons(), the
+ * "reason needed" marker, or '' when the review is shown.
+ *
+ * @param int $post_id Review.
+ * @return string
+ */
+function if_reviews_hidden_reason( $post_id ) {
+
+	$display = get_post_meta( $post_id, '_if_display_on_website', true );
+
+	// Reviews created before the setting existed are shown.
+	if ( '' === $display || '1' === $display ) {
+		return '';
 	}
 
-	$min = isset( $options['min_rating'] ) ? (int) $options['min_rating'] : 0;
+	$reason = (string) get_post_meta( $post_id, '_if_hidden_reason', true );
 
-	return $min > 0 && (int) $rating < $min;
+	return isset( if_reviews_hide_reasons()[ $reason ] ) ? $reason : IF_REVIEWS_REASON_NEEDED;
+}
+
+/**
+ * Show a review, or hide it for one of the allowed reasons.
+ *
+ * @param int    $post_id Review.
+ * @param string $reason  '' to show; a key of if_reviews_hide_reasons() to hide.
+ * @return bool False (and nothing changed) for any other reason.
+ */
+function if_reviews_set_visibility( $post_id, $reason ) {
+
+	if ( '' === $reason ) {
+		update_post_meta( $post_id, '_if_display_on_website', '1' );
+		delete_post_meta( $post_id, '_if_hidden_reason' );
+		return true;
+	}
+
+	if ( ! isset( if_reviews_hide_reasons()[ $reason ] ) ) {
+		return false;
+	}
+
+	update_post_meta( $post_id, '_if_hidden_reason', $reason );
+	update_post_meta( $post_id, '_if_display_on_website', '0' );
+	return true;
+}
+
+/**
+ * Label for a hidden reason, including the "reason needed" marker.
+ *
+ * @param string $reason Reason key.
+ * @return string
+ */
+function if_reviews_hidden_reason_label( $reason ) {
+	$reasons = if_reviews_hide_reasons();
+
+	if ( isset( $reasons[ $reason ] ) ) {
+		return $reasons[ $reason ];
+	}
+
+	return __( 'Reason needed', 'if-reviews' );
 }
 
 /**
@@ -861,6 +921,14 @@ function if_reviews_upgrade() {
 
 	$saved = get_option( IF_REVIEWS_OPTION_KEY, null );
 
+	// 3.0.0: hiding needs a reason, and the automatic rating filter is gone.
+	if_reviews_mark_reasonless_hidden();
+	if ( is_array( $saved ) && ! empty( $saved['min_rating'] ) ) {
+		update_option( 'if_reviews_rating_filter_removed', (int) $saved['min_rating'], false );
+		unset( $saved['min_rating'] );
+		update_option( IF_REVIEWS_OPTION_KEY, $saved );
+	}
+
 	if ( is_array( $saved ) && ! isset( $saved['color_scheme'] ) ) {
 		$saved['color_scheme'] = 'light';
 		update_option( IF_REVIEWS_OPTION_KEY, $saved );
@@ -870,6 +938,42 @@ function if_reviews_upgrade() {
 	}
 }
 add_action( 'init', 'if_reviews_upgrade', 4 );
+
+/**
+ * Give reviews hidden without a reason the "reason needed" marker, so the
+ * Reviews list and the page can say so. Safe to run any number of times.
+ *
+ * @return int Number marked.
+ */
+function if_reviews_mark_reasonless_hidden() {
+
+	$ids = get_posts(
+		array(
+			'post_type'      => 'if_review',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- runs once per version update.
+				array(
+					'key'   => '_if_display_on_website',
+					'value' => '0',
+				),
+			),
+		)
+	);
+
+	$marked = 0;
+	foreach ( $ids as $id ) {
+		$reason = (string) get_post_meta( $id, '_if_hidden_reason', true );
+		if ( ! isset( if_reviews_hide_reasons()[ $reason ] ) && IF_REVIEWS_REASON_NEEDED !== $reason ) {
+			update_post_meta( $id, '_if_hidden_reason', IF_REVIEWS_REASON_NEEDED );
+			$marked++;
+		}
+	}
+
+	return $marked;
+}
 
 /**
  * Colours from the theme's palette (block themes and classic themes that
