@@ -342,6 +342,9 @@ switch ( $phase ) {
 		update_post_meta( $mod_c, '_if_display_on_website', '0' ); // As an earlier version left it.
 		ifr_check( 1 === if_reviews_mark_reasonless_hidden() && IF_REVIEWS_REASON_NEEDED === if_reviews_hidden_reason( $mod_c ), 'reviews hidden before 3.0.0 marked "reason needed"' );
 		ifr_check( false !== strpos( do_shortcode( '[if_reviews category="moderation-test"]' ), '1 awaiting a moderation reason' ), 'and visitors are told about them too' );
+		if_reviews_set_visibility( $mod_c, '' );
+		preg_match( '#<p class="if-reviews-withheld">\s*(.*?)\s*</p>#s', do_shortcode( '[if_reviews category="moderation-test"]' ), $one_note );
+		ifr_check( isset( $one_note[1] ) && '1 review is not shown: spam or fake. The rating and review count include it.' === $one_note[1], 'one hidden review reads naturally (' . ( isset( $one_note[1] ) ? $one_note[1] : 'no note' ) . ')' );
 		ifr_check( ! isset( if_reviews_sanitize_options( array( 'min_rating' => 4 ) )['min_rating'] ) && ! isset( if_reviews_default_options()['min_rating'] ), 'the low-rating filter setting is gone' );
 		$opts_before = get_option( 'if_reviews_options' );
 		update_option( 'if_reviews_options', array_merge( $opts_before, array( 'min_rating' => 4 ) ) );

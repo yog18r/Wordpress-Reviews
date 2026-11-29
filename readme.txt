@@ -279,7 +279,7 @@ No. The plugin declares its own update source, so WordPress will never offer an 
 2. The same reviews as a carousel.
 3. The Reviews list in wp-admin with sortable rating and date columns, source filter and bulk actions.
 4. The review edit screen, with the "On the website" moderation choice.
-5. Reviews → Display Settings.
+5. Reviews → Display Settings → Appearance, with style presets and a live preview.
 
 == Changelog ==
 
@@ -288,7 +288,7 @@ Reviews can no longer be hidden for their rating.
 
 * Removed: the "Automatically hide low ratings" setting. Reviews it hid are shown again, and a notice says so once.
 * Changed: hiding a review needs a reason that has nothing to do with its rating: spam or fake, abusive or offensive, personal information, not about this business, or duplicate. The "Display this review" checkbox is now an "On the website" choice, and the bulk "Hide" action is gone. Reviews hidden before 3.0.0 stay hidden, marked "Reason needed", until you choose a reason or show them.
-* New: when any reviews are hidden, the widget tells visitors how many and why ("2 reviews are not shown: 1 spam or fake, 1 duplicate. The rating and review count include them.").
+* New: when any reviews are hidden, the widget tells visitors how many and why ("2 reviews are not shown: 1 spam or fake and 1 duplicate. The rating and review count include them.").
 * Changed: Google import no longer offers "Skip": every review on the profile is imported, either shown or hidden for one of the reasons. Reviews skipped by earlier versions are imported hidden, marked "Reason needed".
 * Changed: CSV import needs a `hidden_reason` for rows with display "no"; without one the review is imported as shown. Export includes the column.
 * Changed: with "Highest rating first", a "Show more" button (or carousel loading) is always offered, so visitors can reach every review.

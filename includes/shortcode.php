@@ -444,13 +444,17 @@ function if_reviews_render_withheld_note( $withheld ) {
 	$order    = array_merge( array_keys( $phrases ), array( IF_REVIEWS_REASON_NEEDED ) );
 	$withheld = array_merge( array_intersect_key( array_flip( $order ), $withheld ), $withheld );
 
+	$phrases[ IF_REVIEWS_REASON_NEEDED ] = __( 'awaiting a moderation reason', 'if-reviews' );
+
+	// One reason: "1 review is not shown: spam or fake." Several: "3 reviews
+	// are not shown: 2 spam or fake and 1 duplicate."
 	$parts = array();
 	foreach ( $withheld as $reason => $count ) {
-		$parts[] = isset( $phrases[ $reason ] )
+		$phrase  = isset( $phrases[ $reason ] ) ? $phrases[ $reason ] : $phrases[ IF_REVIEWS_REASON_NEEDED ];
+		$parts[] = 1 === count( $withheld )
+			? $phrase
 			/* translators: 1: number of reviews, 2: reason, e.g. "spam or fake" */
-			? sprintf( __( '%1$d %2$s', 'if-reviews' ), $count, $phrases[ $reason ] )
-			/* translators: %d: number of reviews */
-			: sprintf( _n( '%d awaiting a moderation reason', '%d awaiting a moderation reason', $count, 'if-reviews' ), $count );
+			: sprintf( __( '%1$d %2$s', 'if-reviews' ), $count, $phrase );
 	}
 	?>
 	<p class="if-reviews-withheld">
@@ -461,7 +465,7 @@ function if_reviews_render_withheld_note( $withheld ) {
 				_n( '%1$d review is not shown: %2$s.', '%1$d reviews are not shown: %2$s.', $total, 'if-reviews' ),
 				$total,
 				wp_sprintf( '%l', $parts )
-			) . ' ' . __( 'The rating and review count include them.', 'if-reviews' )
+			) . ' ' . _n( 'The rating and review count include it.', 'The rating and review count include them.', $total, 'if-reviews' )
 		);
 		?>
 	</p>
