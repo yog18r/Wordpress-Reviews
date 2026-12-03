@@ -5,7 +5,7 @@ Tags: reviews, testimonials, google reviews, shortcode, star rating
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.1
+Stable tag: 3.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,6 +283,10 @@ No. The plugin declares its own update source, so WordPress will never offer an 
 
 == Changelog ==
 
+= 3.0.2 =
+* Fixed: in the Google import preview, "Link to another Google review" refused every choice and blocked Apply (since 2.9.1).
+* Fixed: in the same preview, typing something that isn't a review in that box and then picking another action also blocked Apply, with no message.
+
 = 3.0.1 =
 * Improved: with "Highest rating first", the "Show more" setting is now visibly locked on (ticked and greyed out, in Display Settings and the Reviews block), with a note explaining why and suggesting Featured Review blocks to show particular reviews. Other orders can still turn it off.
 
@@ -459,6 +463,9 @@ Checked against Chrome's Modern Web Guidance; fixes from that review:
 * Initial release: Reviews custom post type, admin meta box, automatic initials and the `[if_reviews]` shortcode.
 
 == Upgrade Notice ==
+
+= 3.0.2 =
+Fixes "Link to another Google review" blocking Apply in the Google import preview.
 
 = 3.0.1 =
 Makes it clear in the settings that "Show more" stays on with "Highest rating first".

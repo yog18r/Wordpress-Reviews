@@ -1305,11 +1305,20 @@ function if_reviews_google_render_preview() {
 		Array.prototype.forEach.call( selects, function ( select ) {
 			select.setAttribute( 'data-initial', select.value );
 			var other = select.parentNode.querySelector( '.if-google-link-other' );
+			var showOther;
 			if ( other ) {
-				// The browser's own validation asks for a review when the
-				// box is showing: required only while visible, or a hidden
-				// field would block the form without saying why.
-				other.pattern = '.*#\d+\s*';
+				// The browser's own validation asks for a review when the box
+				// is showing. It is off while hidden, whatever was typed in
+				// it: a hidden field that fails validation would block the
+				// form without saying why.
+				showOther = function () {
+					other.hidden = select.value !== 'other';
+					other.disabled = other.hidden;
+					other.required = ! other.hidden;
+					other.setCustomValidity( '' );
+				};
+				showOther();
+				other.pattern = '.*#\\d+\\s*';
 				other.addEventListener( 'input', function () {
 					other.setCustomValidity( '' );
 				} );
@@ -1319,8 +1328,7 @@ function if_reviews_google_render_preview() {
 			}
 			select.addEventListener( 'change', function () {
 				if ( other ) {
-					other.hidden = select.value !== 'other';
-					other.required = ! other.hidden;
+					showOther();
 					if ( ! other.hidden ) {
 						other.focus();
 					}
