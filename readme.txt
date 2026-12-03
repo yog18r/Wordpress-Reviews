@@ -293,8 +293,11 @@ Renamed to **Wholefeed Customer Reviews**, at the request of the WordPress.org p
 * Changed: the shortcodes are `[wholefeed_reviews]`, `[wholefeed_review]`, `[wholefeed_buttons]` and `[wholefeed_rating]`. On sites updated from an earlier version, the earlier shortcodes, blocks, developer filters, wp-config.php constants and Google sign-in address all keep working, so there is nothing to edit.
 * Changed: PHP code that calls the plugin's own functions (`if_reviews_...()`) needs the new `wholefeed_` names.
 * New: when a limit leaves out reviews visitors can't load, the widget says so ("Showing 5 of 24 reviews.").
-* Fixed: in the Google import preview, "Link to another Google review" refused every choice and blocked Apply (since 2.9.1).
 * Improved: admin scripts are separate files instead of inline, and notices appear only on the Reviews list and can be dismissed.
+
+= 3.0.2 =
+* Fixed: in the Google import preview, "Link to another Google review" refused every choice and blocked Apply (since 2.9.1).
+* Fixed: in the same preview, typing something that isn't a review in that box and then picking another action also blocked Apply, with no message.
 
 = 3.0.1 =
 * Improved: with "Highest rating first", the "Show more" setting is now visibly locked on (ticked and greyed out, in Display Settings and the Reviews block), with a note explaining why and suggesting Featured Review blocks to show particular reviews. Other orders can still turn it off.
@@ -475,6 +478,9 @@ Checked against Chrome's Modern Web Guidance; fixes from that review:
 
 = 4.0.0 =
 Renamed to Wholefeed Customer Reviews. Your reviews, settings and Google connection move across automatically and existing shortcodes and blocks keep working. Back up your database first.
+
+= 3.0.2 =
+Fixes "Link to another Google review" blocking Apply in the Google import preview.
 
 = 3.0.1 =
 Makes it clear in the settings that "Show more" stays on with "Highest rating first".
