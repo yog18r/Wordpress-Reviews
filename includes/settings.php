@@ -142,7 +142,7 @@ function wholefeed_register_settings() {
 
 	foreach ( $display_fields as $key => $field ) {
 		$field['key'] = $key;
-		add_settings_field( $key, $field['label'], 'wholefeed_render_field', 'wholefeed-settings', 'wholefeed_display_section', $field );
+		add_settings_field( 'wholefeed_' . $key, $field['label'], 'wholefeed_render_field', 'wholefeed-settings', 'wholefeed_display_section', $field );
 	}
 
 	/* "Leave us a review" buttons ---------------------------------- */
@@ -182,7 +182,7 @@ function wholefeed_register_settings() {
 
 	foreach ( $cta_fields as $key => $field ) {
 		$field['key'] = $key;
-		add_settings_field( $key, $field['label'], 'wholefeed_render_field', 'wholefeed-settings', 'wholefeed_cta_section', $field );
+		add_settings_field( 'wholefeed_' . $key, $field['label'], 'wholefeed_render_field', 'wholefeed-settings', 'wholefeed_cta_section', $field );
 	}
 
 	/* Appearance --------------------------------------------------- */
@@ -254,7 +254,7 @@ function wholefeed_register_settings() {
 
 	foreach ( $style_fields as $key => $field ) {
 		$field['key'] = $key;
-		add_settings_field( $key, $field['label'], 'wholefeed_render_field', 'wholefeed-settings', 'wholefeed_appearance_section', $field );
+		add_settings_field( 'wholefeed_' . $key, $field['label'], 'wholefeed_render_field', 'wholefeed-settings', 'wholefeed_appearance_section', $field );
 	}
 
 	// Check the stars against the card backgrounds the saved scheme uses,
@@ -282,7 +282,7 @@ function wholefeed_register_settings() {
 
 	foreach ( $mark_fields as $key => $field ) {
 		add_settings_field(
-			$key,
+			'wholefeed_' . $key,
 			$field[0],
 			'wholefeed_render_field',
 			'wholefeed-settings',
@@ -296,7 +296,7 @@ function wholefeed_register_settings() {
 	}
 
 	add_settings_field(
-		'theme_dark_selector',
+		'wholefeed_theme_dark_selector',
 		__( 'Theme dark mode', 'wholefeed-customer-reviews' ),
 		'wholefeed_render_field',
 		'wholefeed-settings',
@@ -322,7 +322,7 @@ function wholefeed_register_settings() {
 
 	foreach ( $color_fields as $key => $field ) {
 		add_settings_field(
-			$key,
+			'wholefeed_' . $key,
 			$field[0],
 			'wholefeed_render_field',
 			'wholefeed-settings',
@@ -336,7 +336,7 @@ function wholefeed_register_settings() {
 	}
 
 	add_settings_field(
-		'border_radius',
+		'wholefeed_border_radius',
 		__( 'Card corner radius (px)', 'wholefeed-customer-reviews' ),
 		'wholefeed_render_field',
 		'wholefeed-settings',
@@ -351,7 +351,7 @@ function wholefeed_register_settings() {
 	);
 
 	add_settings_field(
-		'avatar_colors',
+		'wholefeed_avatar_colors',
 		__( 'Avatar colours', 'wholefeed-customer-reviews' ),
 		'wholefeed_render_field',
 		'wholefeed-settings',
@@ -381,7 +381,7 @@ function wholefeed_register_settings() {
 	);
 
 	add_settings_field(
-		'delete_on_uninstall',
+		'wholefeed_delete_on_uninstall',
 		__( 'On uninstall', 'wholefeed-customer-reviews' ),
 		'wholefeed_render_field',
 		'wholefeed-settings',

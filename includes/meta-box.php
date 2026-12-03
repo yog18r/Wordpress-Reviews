@@ -203,7 +203,7 @@ function wholefeed_details_meta_box( $post ) {
 				<?php endif; ?>
 			</select>
 			<p id="wholefeed_visibility_description" class="description">
-				<?php esc_html_e( 'Every review is shown unless one of these applies. A review can never be hidden for its rating or for being negative. Hidden reviews still count toward the average rating and review count, and visitors are told how many are not shown and why.', 'wholefeed-customer-reviews' ); ?>
+				<?php esc_html_e( 'A review can only be hidden for one of these reasons, never for its rating or for being negative. Hidden reviews still count toward the average rating and review count, and visitors are told how many are not shown and why.', 'wholefeed-customer-reviews' ); ?>
 			</p>
 		</div>
 
