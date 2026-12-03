@@ -10,7 +10,7 @@
  * into PHP 7.2+ and polyfilled by WordPress). The key is derived from the
  * site's security keys in wp-config.php, so a copy of the database on its
  * own, such as a leaked backup or a staging clone, cannot be decrypted.
- * Define IF_REVIEWS_ENCRYPTION_KEY in wp-config.php to use a dedicated key.
+ * Define WHOLEFEED_ENCRYPTION_KEY in wp-config.php to use a dedicated key.
  *
  * Encryption fails closed: if it is unavailable, private values are not
  * stored at all rather than stored in plain text.
@@ -22,15 +22,15 @@
  * This file is also loaded by uninstall.php, so it must not depend on the
  * rest of the plugin.
  *
- * @package IF_Reviews
+ * @package Wholefeed
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! defined( 'IF_REVIEWS_CRYPTO_PREFIX' ) ) {
-	define( 'IF_REVIEWS_CRYPTO_PREFIX', 'ifr1:' );
+if ( ! defined( 'WHOLEFEED_CRYPTO_PREFIX' ) ) {
+	define( 'WHOLEFEED_CRYPTO_PREFIX', 'ifr1:' );
 }
 
 /**
@@ -38,7 +38,7 @@ if ( ! defined( 'IF_REVIEWS_CRYPTO_PREFIX' ) ) {
  *
  * @return bool
  */
-function if_reviews_crypto_available() {
+function wholefeed_crypto_available() {
 	$available = function_exists( 'sodium_crypto_secretbox' ) && function_exists( 'sodium_crypto_secretbox_open' );
 
 	/**
@@ -48,7 +48,7 @@ function if_reviews_crypto_available() {
 	 *
 	 * @param bool $available
 	 */
-	return (bool) apply_filters( 'if_reviews_crypto_available', $available );
+	return (bool) apply_filters( 'wholefeed_crypto_available', $available );
 }
 
 /**
@@ -57,7 +57,7 @@ function if_reviews_crypto_available() {
  *
  * @return bool
  */
-function if_reviews_crypto_config_keys_set() {
+function wholefeed_crypto_config_keys_set() {
 	foreach ( array( 'SECURE_AUTH_KEY', 'SECURE_AUTH_SALT' ) as $name ) {
 		if ( ! defined( $name ) || '' === (string) constant( $name ) || 'put your unique phrase here' === constant( $name ) ) {
 			return false;
@@ -69,17 +69,17 @@ function if_reviews_crypto_config_keys_set() {
 /**
  * Where the encryption key comes from.
  *
- * @return string 'constant' (IF_REVIEWS_ENCRYPTION_KEY), 'config' (security
+ * @return string 'constant' (WHOLEFEED_ENCRYPTION_KEY), 'config' (security
  *                keys in wp-config.php) or 'database' (WordPress generated
  *                the keys and stores them in the database).
  */
-function if_reviews_crypto_key_source() {
+function wholefeed_crypto_key_source() {
 
-	if ( defined( 'IF_REVIEWS_ENCRYPTION_KEY' ) && '' !== (string) IF_REVIEWS_ENCRYPTION_KEY ) {
+	if ( defined( 'WHOLEFEED_ENCRYPTION_KEY' ) && '' !== (string) WHOLEFEED_ENCRYPTION_KEY ) {
 		return 'constant';
 	}
 
-	return if_reviews_crypto_config_keys_set() ? 'config' : 'database';
+	return wholefeed_crypto_config_keys_set() ? 'config' : 'database';
 }
 
 /**
@@ -88,8 +88,8 @@ function if_reviews_crypto_key_source() {
  *
  * @return bool
  */
-function if_reviews_crypto_secure() {
-	return if_reviews_crypto_available() && 'database' !== if_reviews_crypto_key_source();
+function wholefeed_crypto_secure() {
+	return wholefeed_crypto_available() && 'database' !== wholefeed_crypto_key_source();
 }
 
 /**
@@ -98,7 +98,7 @@ function if_reviews_crypto_secure() {
  * @param string $material Secret material.
  * @return string Raw bytes.
  */
-function if_reviews_crypto_derive( $material ) {
+function wholefeed_crypto_derive( $material ) {
 	return hash_hmac( 'sha256', 'if-reviews-encryption-v1', (string) $material, true );
 }
 
@@ -107,8 +107,8 @@ function if_reviews_crypto_derive( $material ) {
  *
  * @return string Raw bytes.
  */
-function if_reviews_crypto_key() {
-	$keys = if_reviews_crypto_keys();
+function wholefeed_crypto_key() {
+	$keys = wholefeed_crypto_keys();
 	return $keys[0];
 }
 
@@ -118,22 +118,22 @@ function if_reviews_crypto_key() {
  *
  * @return string[] Raw 32-byte keys.
  */
-function if_reviews_crypto_keys() {
+function wholefeed_crypto_keys() {
 
-	$source    = if_reviews_crypto_key_source();
+	$source    = wholefeed_crypto_key_source();
 	$materials = array();
 
 	if ( 'constant' === $source ) {
-		$materials[] = (string) IF_REVIEWS_ENCRYPTION_KEY;
+		$materials[] = (string) WHOLEFEED_ENCRYPTION_KEY;
 	}
 
 	// While changing the dedicated key: the old one, so saved values can be
 	// read once and moved to the new key.
-	if ( defined( 'IF_REVIEWS_ENCRYPTION_KEY_PREVIOUS' ) && '' !== (string) IF_REVIEWS_ENCRYPTION_KEY_PREVIOUS ) {
-		$materials[] = (string) IF_REVIEWS_ENCRYPTION_KEY_PREVIOUS;
+	if ( defined( 'WHOLEFEED_ENCRYPTION_KEY_PREVIOUS' ) && '' !== (string) WHOLEFEED_ENCRYPTION_KEY_PREVIOUS ) {
+		$materials[] = (string) WHOLEFEED_ENCRYPTION_KEY_PREVIOUS;
 	}
 
-	if ( if_reviews_crypto_config_keys_set() ) {
+	if ( wholefeed_crypto_config_keys_set() ) {
 		$materials[] = SECURE_AUTH_KEY . SECURE_AUTH_SALT;
 	}
 
@@ -149,7 +149,7 @@ function if_reviews_crypto_keys() {
 		$materials[] = $db_key . $db_salt;
 	}
 
-	return array_values( array_unique( array_map( 'if_reviews_crypto_derive', $materials ) ) );
+	return array_values( array_unique( array_map( 'wholefeed_crypto_derive', $materials ) ) );
 }
 
 /**
@@ -159,7 +159,7 @@ function if_reviews_crypto_keys() {
  * @param bool|null $set True to record it; null to read.
  * @return bool
  */
-function if_reviews_crypto_used_old_key( $set = null ) {
+function wholefeed_crypto_used_old_key( $set = null ) {
 	static $used = false;
 	if ( null !== $set ) {
 		$used = (bool) $set;
@@ -173,8 +173,8 @@ function if_reviews_crypto_used_old_key( $set = null ) {
  * @param mixed $value Stored value.
  * @return bool
  */
-function if_reviews_is_encrypted( $value ) {
-	return is_string( $value ) && 0 === strpos( $value, IF_REVIEWS_CRYPTO_PREFIX );
+function wholefeed_is_encrypted( $value ) {
+	return is_string( $value ) && 0 === strpos( $value, WHOLEFEED_CRYPTO_PREFIX );
 }
 
 /**
@@ -186,7 +186,7 @@ function if_reviews_is_encrypted( $value ) {
  * @param string $plain Value.
  * @return string Prefixed, base64-encoded nonce and ciphertext, or ''.
  */
-function if_reviews_encrypt( $plain ) {
+function wholefeed_encrypt( $plain ) {
 
 	$plain = (string) $plain;
 
@@ -194,18 +194,18 @@ function if_reviews_encrypt( $plain ) {
 		return '';
 	}
 
-	if ( ! if_reviews_crypto_available() ) {
+	if ( ! wholefeed_crypto_available() ) {
 		return '';
 	}
 
-	if ( if_reviews_is_encrypted( $plain ) ) {
+	if ( wholefeed_is_encrypted( $plain ) ) {
 		return $plain;
 	}
 
 	$nonce  = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
-	$sealed = sodium_crypto_secretbox( $plain, $nonce, if_reviews_crypto_key() );
+	$sealed = sodium_crypto_secretbox( $plain, $nonce, wholefeed_crypto_key() );
 
-	return IF_REVIEWS_CRYPTO_PREFIX . base64_encode( $nonce . $sealed ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- binary-safe storage, not obfuscation.
+	return WHOLEFEED_CRYPTO_PREFIX . base64_encode( $nonce . $sealed ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- binary-safe storage, not obfuscation.
 }
 
 /**
@@ -217,19 +217,19 @@ function if_reviews_encrypt( $plain ) {
  * @return string|false The plain value, or false when it cannot be
  *                      decrypted with the current or an earlier key.
  */
-function if_reviews_decrypt( $stored ) {
+function wholefeed_decrypt( $stored ) {
 
 	$stored = (string) $stored;
 
-	if ( ! if_reviews_is_encrypted( $stored ) ) {
+	if ( ! wholefeed_is_encrypted( $stored ) ) {
 		return $stored;
 	}
 
-	if ( ! if_reviews_crypto_available() ) {
+	if ( ! wholefeed_crypto_available() ) {
 		return false;
 	}
 
-	$raw = base64_decode( substr( $stored, strlen( IF_REVIEWS_CRYPTO_PREFIX ) ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- see if_reviews_encrypt().
+	$raw = base64_decode( substr( $stored, strlen( WHOLEFEED_CRYPTO_PREFIX ) ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- see wholefeed_encrypt().
 
 	if ( false === $raw || strlen( $raw ) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES + SODIUM_CRYPTO_SECRETBOX_MACBYTES ) {
 		return false;
@@ -238,11 +238,11 @@ function if_reviews_decrypt( $stored ) {
 	$nonce  = substr( $raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
 	$sealed = substr( $raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
 
-	foreach ( if_reviews_crypto_keys() as $index => $key ) {
+	foreach ( wholefeed_crypto_keys() as $index => $key ) {
 		$plain = sodium_crypto_secretbox_open( $sealed, $nonce, $key );
 		if ( false !== $plain ) {
 			if ( $index > 0 ) {
-				if_reviews_crypto_used_old_key( true );
+				wholefeed_crypto_used_old_key( true );
 			}
 			return $plain;
 		}

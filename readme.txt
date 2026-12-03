@@ -1,11 +1,11 @@
-=== Candid Reviews ===
+=== Wholefeed Customer Reviews ===
 Contributors: yog18r
 Donate link: https://github.com/sponsors/yog18r
 Tags: reviews, testimonials, google reviews, shortcode, star rating
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.1
+Stable tag: 4.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ Show your business's real reviews on your site, with source badges, an honest su
 
 == Description ==
 
-Candid Reviews is a small, dependency-free way to display customer reviews on a WordPress site. Add each review in wp-admin, by hand, from a CSV file or with the optional Google import: the reviewer's name, the date, a star rating, the review text, and where it was left (Google, Facebook, Trustpilot, Yelp, ProductReview.com.au, directly to you, or any other platform). One shortcode or block then shows them as a card grid, a list or a carousel, with the overall rating, the review count and a plain statement of where the reviews came from.
+Wholefeed Customer Reviews is a small, dependency-free way to display customer reviews on a WordPress site. Add each review in wp-admin, by hand, from a CSV file or with the optional Google import: the reviewer's name, the date, a star rating, the review text, and where it was left (Google, Facebook, Trustpilot, Yelp, ProductReview.com.au, directly to you, or any other platform). One shortcode or block then shows them as a card grid, a list or a carousel, with the overall rating, the review count and a plain statement of where the reviews came from.
 
 **Your reviews live on your own site.** By default the plugin contacts no review platform: you type, paste or import each review, so it keeps working if a platform changes its API, pricing or terms. The one exception is the optional Google Business Profile import, which stays off until you connect it.
 
@@ -22,11 +22,12 @@ Candid Reviews is a small, dependency-free way to display customer reviews on a 
 The plugin is built around one principle: the summary your visitors see should be true.
 
 * **Add every review you receive, including the unfavourable ones.** The overall rating and review count in the header are calculated from all published reviews, not just the ones on display.
-* **Every review is shown.** A review can be kept off the website only for a moderation reason that has nothing to do with its rating: spam or fake, abusive or offensive, containing personal information, not about this business, or a duplicate. Visitors are told how many reviews are not shown and why, and hidden reviews still count toward the average and the count. There is no way to hide a review for being negative.
+* **No review is hidden for its rating.** A review can be kept off the website only for a moderation reason that has nothing to do with its rating: spam or fake, abusive or offensive, containing personal information, not about this business, or a duplicate. Visitors are told how many are not shown and why, and hidden reviews still count toward the average and the count.
+* **Visitors know when there are more.** You choose how many reviews a page shows. When a limit leaves out reviews visitors can't load, the widget says so: "Showing 5 of 24 reviews."
 * **Label sources accurately.** The header says "Google Reviews" only when every review came from Google; otherwise it names the mix.
 * **Copy, don't edit,** and **link to the original** ("View on Google") so visitors can check.
 
-Consumer law in many countries, including the Australian Consumer Law, the US FTC rule on consumer reviews and the UK's Digital Markets, Competition and Consumers Act, treats fabricated, edited or selectively presented reviews as misleading. Candid Reviews makes the honest presentation the only one available; entering reviews truthfully is your responsibility.
+Consumer law in many countries, including the Australian Consumer Law, the US FTC rule on consumer reviews and the UK's Digital Markets, Competition and Consumers Act, treats fabricated, edited or selectively presented reviews as misleading. Wholefeed Customer Reviews makes the honest presentation the only one available; entering reviews truthfully is your responsibility.
 
 = Features =
 
@@ -37,7 +38,7 @@ Consumer law in many countries, including the Australian Consumer Law, the US FT
 * **Built for many reviews**: "Show more" and "Read more", sorting, source filters, and an admin list with sortable columns and bulk actions.
 * **CSV import and export**: bring in years of reviews from a spreadsheet in one go (ratings such as 8/10 are converted, duplicates are skipped) and download everything as a backup.
 * **Optional Google Business Profile import** using your own Google Cloud project: pull every review from one location, match the ones you had already entered by hand, keep edited reviews current and flag the ones Google removes. Off until you connect it.
-* **A block for the block editor** with a live preview and all the display options in the sidebar, alongside the `[if_reviews]` shortcode for widgets and templates.
+* **A block for the block editor** with a live preview and all the display options in the sidebar, alongside the `[wholefeed_reviews]` shortcode for widgets and templates.
 * **Optional link to the original review** on each card, so visitors can check it for themselves.
 * **"Leave us a review" buttons** linking straight to your review page on each platform, with built-in guidance on where to find those links. Off until you tick "Show buttons" and add a link.
 * **Categories** to group reviews by service or product and show the right ones on each page, **pinned reviews** that stay at the top, and **numbered pagination** for large sets.
@@ -47,7 +48,7 @@ Consumer law in many countries, including the Australian Consumer Law, the US FT
 <!-- github -->
 * **Automatic updates** from the project's GitHub releases, shown on the Plugins screen like any other plugin.
 <!-- /github -->
-* **Translation-ready** (text domain `if-reviews`) and accessible: star ratings have text equivalents, badges announce their source, and the carousel and "Show more" work with a keyboard.
+* **Translation-ready** (text domain `wholefeed-customer-reviews`) and accessible: star ratings have text equivalents, badges announce their source, and the carousel and "Show more" work with a keyboard.
 
 = Sources and badges =
 
@@ -57,26 +58,26 @@ The icons are simple single-colour marks drawn for this plugin, not the platform
 
 = Shortcode =
 
-Add `[if_reviews]` to any page, post, widget or block. Defaults come from Reviews → Display Settings, and each can be overridden per instance:
+Add `[wholefeed_reviews]` to any page, post, widget or block. Defaults come from Reviews → Display Settings, and each can be overridden per instance:
 
-* `[if_reviews layout="carousel"]` — `grid` (default), `list` or `carousel`.
-* `[if_reviews columns="2"]` — maximum grid columns, 1 to 4. Collapses automatically on smaller screens.
-* `[if_reviews limit="6"]` — show six and add a "Show more" button for the rest.
-* `[if_reviews limit="6" show_more="no"]` — show six and stop.
-* `[if_reviews limit="0"]` — every review, loaded 24 at a time: a "Show more" button in grids and lists, and more cards as visitors scroll a carousel. Only the first batch is in the page, so large review collections stay fast.
-* `[if_reviews source="google"]` — one source only; the header then describes that source alone. Several: `source="google,facebook"`.
-* `[if_reviews order="highest"]` — `newest` (default), `oldest`, `highest` or `random`.
-* `[if_reviews show_header="no"]` — cards only.
-* `[if_reviews title="What our clients say"]` — custom header title.
-* `[if_reviews buttons="yes"]` — force the "Leave us a review" buttons on (or `"no"` to hide them) for this instance.
-* `[if_reviews category="mortgages"]` — only reviews in a category (by slug; comma-separate several). The header describes that subset.
-* `[if_reviews paginate="12"]` — numbered pages of twelve instead of "Show more". Use one paginated shortcode per page.
-* `[if_reviews scheme="dark" card_style="outlined" density="compact"]` — style for this instance only: scheme `theme`, `light`, `dark` or `auto`; card style `shadow`, `outlined`, `flat` or `minimal`; density `compact`, `comfortable` or `spacious`.
-* `[if_reviews summary="left" summary_align="center" card_align="center"]` — for this instance only: summary `top`, `bottom`, `left` or `right`; alignment `start` (left), `center` or `end` (right).
-* `[if_reviews layout="carousel" autoplay="6"]` — the carousel moves on every six seconds; `0` disables it.
-* `[if_review id="42"]` — one review on its own as a featured quote. The ID is in the address bar when editing the review. Also takes `scheme`, `card_style` and `density`.
-* `[if_reviews_rating]` — inline "★★★★★ 4.8 from 120 reviews" badge. Accepts `source` and `category`; `stars="no"` or `count="no"` trims it.
-* `[if_reviews_buttons]` — the buttons on their own. `heading="..."` changes the heading; `heading="-"` removes it.
+* `[wholefeed_reviews layout="carousel"]` — `grid` (default), `list` or `carousel`.
+* `[wholefeed_reviews columns="2"]` — maximum grid columns, 1 to 4. Collapses automatically on smaller screens.
+* `[wholefeed_reviews limit="6"]` — show six and add a "Show more" button for the rest.
+* `[wholefeed_reviews limit="6" show_more="no"]` — show six and stop, with a line such as "Showing 6 of 24 reviews." (Not with `order="highest"`, which always lets visitors load the rest.)
+* `[wholefeed_reviews limit="0"]` — every review, loaded 24 at a time: a "Show more" button in grids and lists, and more cards as visitors scroll a carousel. Only the first batch is in the page, so large review collections stay fast.
+* `[wholefeed_reviews source="google"]` — one source only; the header then describes that source alone. Several: `source="google,facebook"`.
+* `[wholefeed_reviews order="highest"]` — `newest` (default), `oldest`, `highest` or `random`.
+* `[wholefeed_reviews show_header="no"]` — cards only.
+* `[wholefeed_reviews title="What our clients say"]` — custom header title.
+* `[wholefeed_reviews buttons="yes"]` — force the "Leave us a review" buttons on (or `"no"` to hide them) for this instance.
+* `[wholefeed_reviews category="mortgages"]` — only reviews in a category (by slug; comma-separate several). The header describes that subset.
+* `[wholefeed_reviews paginate="12"]` — numbered pages of twelve instead of "Show more". Use one paginated shortcode per page.
+* `[wholefeed_reviews scheme="dark" card_style="outlined" density="compact"]` — style for this instance only: scheme `theme`, `light`, `dark` or `auto`; card style `shadow`, `outlined`, `flat` or `minimal`; density `compact`, `comfortable` or `spacious`.
+* `[wholefeed_reviews summary="left" summary_align="center" card_align="center"]` — for this instance only: summary `top`, `bottom`, `left` or `right`; alignment `start` (left), `center` or `end` (right).
+* `[wholefeed_reviews layout="carousel" autoplay="6"]` — the carousel moves on every six seconds; `0` disables it.
+* `[wholefeed_review id="42"]` — one review on its own as a featured quote. The ID is in the address bar when editing the review. Also takes `scheme`, `card_style` and `density`.
+* `[wholefeed_rating]` — inline "★★★★★ 4.8 from 120 reviews" badge. Accepts `source` and `category`; `stars="no"` or `count="no"` trims it.
+* `[wholefeed_buttons]` — the buttons on their own. `heading="..."` changes the heading; `heading="-"` removes it.
 
 The settings screen shows this reference with the list of source keys.
 
@@ -90,11 +91,11 @@ In the block editor there are three blocks, all previewed with the same code tha
 
 = Categories, pinning and pagination =
 
-Under Reviews → Categories, create categories such as "Mortgage advice" or "Insurance" and tick them on each review. Then `[if_reviews category="mortgage-advice"]` (or the block's "Only these categories") shows just those reviews, with a header that describes that subset honestly. Tick "Pin to the top" on a review to keep it first whatever the sort order; the Reviews list has Pin and Unpin bulk actions. For sites with many reviews, `paginate="12"` replaces the "Show more" button with numbered pages that can be linked to and crawled.
+Under Reviews → Categories, create categories such as "Mortgage advice" or "Insurance" and tick them on each review. Then `[wholefeed_reviews category="mortgage-advice"]` (or the block's "Only these categories") shows just those reviews, with a header that describes that subset honestly. Tick "Pin to the top" on a review to keep it first whatever the sort order; the Reviews list has Pin and Unpin bulk actions. For sites with many reviews, `paginate="12"` replaces the "Show more" button with numbered pages that can be linked to and crawled.
 
 = "Leave us a review" buttons =
 
-Reviews → Display Settings → "Leave us a review" buttons. Tick "Show buttons", then paste the link to your review page for each platform you use; the row's "Where do I find this link?" note explains how to get the direct link for Google, Facebook, Trustpilot, Yelp and ProductReview.com.au. Button text defaults to "Review us on Google" and so on, and can be changed per platform. The buttons appear under the reviews, open in a new tab by default, and can also be placed anywhere on their own with `[if_reviews_buttons]`.
+Reviews → Display Settings → "Leave us a review" buttons. Tick "Show buttons", then paste the link to your review page for each platform you use; the row's "Where do I find this link?" note explains how to get the direct link for Google, Facebook, Trustpilot, Yelp and ProductReview.com.au. Button text defaults to "Review us on Google" and so on, and can be changed per platform. The buttons appear under the reviews, open in a new tab by default, and can also be placed anywhere on their own with `[wholefeed_buttons]`.
 
 = Import and export =
 
@@ -117,26 +118,28 @@ The Client ID, Client Secret and Google connection are stored encrypted (see the
 <!-- github -->
 = Updates =
 
-The plugin checks the project's GitHub releases and offers new versions on the Plugins and Updates screens, exactly like a plugin from the WordPress.org directory. No account or token is needed. It only ever installs the `if-reviews.zip` attached to a published release, never unreleased code from the repository. To opt out, add `add_filter( 'if_reviews_update_checker_enabled', '__return_false' );` to a small plugin or your theme.
+The plugin checks the project's GitHub releases and offers new versions on the Plugins and Updates screens, exactly like a plugin from the WordPress.org directory. No account or token is needed. It only ever installs the `if-reviews.zip` attached to a published release, never unreleased code from the repository. To opt out, add `add_filter( 'wholefeed_update_checker_enabled', '__return_false' );` to a small plugin or your theme.
 
 <!-- /github -->
 = For developers =
 
-* `if_reviews_sources` — add or rename sources. Each entry has a `label` and optional `description` and inline SVG `icon`.
-* `if_reviews_source_has_badge` — decide which sources show a badge on cards.
-* `if_reviews_reviews` — filter the loaded reviews before stats and display.
-* `if_reviews_date_format` — PHP date format for review dates (default `F Y`).
-* `if_reviews_show_more_label` — label of the "Show more" button.
-* `if_reviews_batch_size` — cards loaded at a time when every review is shown (default 24).
-* `if_reviews_crypto_available` — return false to stop the plugin storing private values at all.
-* `if_reviews_cta_buttons` — alter the "Leave us a review" buttons.
-* `if_reviews_cta_help` — the "Where do I find this link?" help for each platform.
-* `if_reviews_google_fetched_reviews` — alter reviews fetched from Google before they are matched.
+* `wholefeed_sources` — add or rename sources. Each entry has a `label` and optional `description` and inline SVG `icon`.
+* `wholefeed_source_has_badge` — decide which sources show a badge on cards.
+* `wholefeed_reviews` — filter the loaded reviews before stats and display.
+* `wholefeed_date_format` — PHP date format for review dates (default `F Y`).
+* `wholefeed_show_more_label` — label of the "Show more" button.
+* `wholefeed_batch_size` — cards loaded at a time when every review is shown (default 24).
+* `wholefeed_crypto_available` — return false to stop the plugin storing private values at all.
+* `wholefeed_cta_buttons` — alter the "Leave us a review" buttons.
+* `wholefeed_cta_help` — the "Where do I find this link?" help for each platform.
+* `wholefeed_google_fetched_reviews` — alter reviews fetched from Google before they are matched.
 <!-- github -->
-* `if_reviews_update_checker_enabled` — disable GitHub update checks.
+* `wholefeed_update_checker_enabled` — disable GitHub update checks.
 <!-- /github -->
 
-Reviews are stored as the `if_review` post type with meta keys `_if_reviewer_name`, `_if_review_date` (Y-m-d), `_if_rating` (1-5), `_if_review_text`, `_if_source`, `_if_source_label`, `_if_review_url`, `_if_pinned` and `_if_display_on_website` ('1' or '0'), plus the `if_review_category` taxonomy. Settings live in the `if_reviews_options` option and the Google connection in `if_reviews_google`. Google-synced reviews also carry `_if_google_review_id`, `_if_google_updated` and `_if_google_missing`.
+Reviews are stored as the `wholefeed_review` post type with meta keys `_wholefeed_reviewer_name`, `_wholefeed_review_date` (Y-m-d), `_wholefeed_rating` (1-5), `_wholefeed_review_text`, `_wholefeed_source`, `_wholefeed_source_label`, `_wholefeed_review_url`, `_wholefeed_pinned` and `_wholefeed_display_on_website` ('1' or '0'), plus the `wholefeed_review_category` taxonomy. Settings live in the `wholefeed_options` option and the Google connection in `wholefeed_google`. Google-synced reviews also carry `_wholefeed_google_review_id`, `_wholefeed_google_updated` and `_wholefeed_google_missing`.
+
+Sites that used this plugin before 4.0.0 (as Candid Reviews or WP Reviews, with `[if_reviews]` shortcodes) are moved to these names automatically, and their earlier shortcodes, blocks, filters and wp-config.php constants keep working.
 
 Source code, issues and releases: https://github.com/yog18r/Wordpress-Reviews
 
@@ -147,12 +150,12 @@ Source code, issues and releases: https://github.com/yog18r/Wordpress-Reviews
 2. In wp-admin go to Plugins → Add New Plugin → Upload Plugin, choose the zip and activate it.
 <!-- /github -->
 <!-- wporg
-1. In wp-admin go to Plugins → Add New Plugin, search for "Candid Reviews", then install and activate it.
+1. In wp-admin go to Plugins → Add New Plugin, search for "Wholefeed Customer Reviews", then install and activate it.
 2. Or download it from WordPress.org and upload it under Plugins → Add New Plugin → Upload Plugin.
 -->
 3. Go to **Reviews → Add New** and enter your first review: name, date, rating, source and text.
 4. Optionally adjust colours and layout defaults under **Reviews → Display Settings**.
-5. Add `[if_reviews]` to a page.
+5. Add `[wholefeed_reviews]` to a page.
 
 <!-- github -->
 Future versions appear on the Plugins screen automatically.
@@ -167,7 +170,7 @@ The plugin contacts no outside service unless you choose to connect a Google Bus
 <!-- github -->
 This version checks GitHub for its own updates (below). Apart from that, the plugin contacts no outside service unless you choose to connect a Google Business Profile under Reviews → Google import, which uses Google's services as follows; nothing is sent to Google until you start it.
 
-* **GitHub (plugin updates):** `api.github.com` and `github.com`, about twice a day and whenever WordPress checks for updates, to look for a new release and to download it. Sent: only the request itself, whose standard WordPress user agent includes your site's address. Turn it off with the `if_reviews_update_checker_enabled` filter. GitHub's [Terms of Service](https://docs.github.com/site-policy/github-terms/github-terms-of-service) and [Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) apply.
+* **GitHub (plugin updates):** `api.github.com` and `github.com`, about twice a day and whenever WordPress checks for updates, to look for a new release and to download it. Sent: only the request itself, whose standard WordPress user agent includes your site's address. Turn it off with the `wholefeed_update_checker_enabled` filter. GitHub's [Terms of Service](https://docs.github.com/site-policy/github-terms/github-terms-of-service) and [Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) apply.
 <!-- /github -->
 
 * **Google sign-in (OAuth 2.0):** `accounts.google.com` and `oauth2.googleapis.com`. Used when you click Connect or Reconnect, to sign in to Google and obtain an access token, and later to refresh that token. Sent: your Google Cloud Client ID and Client Secret, the one-time sign-in code, and the saved refresh token. When you disconnect, or delete the plugin, the token is sent to `oauth2.googleapis.com/revoke` so Google forgets the connection.
@@ -200,8 +203,8 @@ If the server cannot encrypt, the plugin stores nothing private rather than stor
 
 For more control, add these to wp-config.php:
 
-* `define( 'IF_REVIEWS_GOOGLE_CLIENT_ID', '...' );` and `define( 'IF_REVIEWS_GOOGLE_CLIENT_SECRET', '...' );` keep the credentials out of the database entirely.
-* `define( 'IF_REVIEWS_ENCRYPTION_KEY', '...' );` sets a dedicated encryption key. Use this if a security plugin changes your WordPress security keys from time to time: when the keys change and the old ones are gone, the saved connection cannot be read and you have to enter the Client Secret and connect again. Make it at least 32 random characters, different on every site: copy one value from api.wordpress.org/secret-key/1.1/salt/, use a password manager's generator, or run `wp eval 'echo bin2hex( random_bytes( 32 ) );'`. Never reuse a key between sites or put it in version control. To change it later without connecting again, put the old value in `define( 'IF_REVIEWS_ENCRYPTION_KEY_PREVIOUS', '...' );`, open the Google import page once, then remove that line.
+* `define( 'WHOLEFEED_GOOGLE_CLIENT_ID', '...' );` and `define( 'WHOLEFEED_GOOGLE_CLIENT_SECRET', '...' );` keep the credentials out of the database entirely.
+* `define( 'WHOLEFEED_ENCRYPTION_KEY', '...' );` sets a dedicated encryption key. Use this if a security plugin changes your WordPress security keys from time to time: when the keys change and the old ones are gone, the saved connection cannot be read and you have to enter the Client Secret and connect again. Make it at least 32 random characters, different on every site: copy one value from api.wordpress.org/secret-key/1.1/salt/, use a password manager's generator, or run `wp eval 'echo bin2hex( random_bytes( 32 ) );'`. Never reuse a key between sites or put it in version control. To change it later without connecting again, put the old value in `define( 'WHOLEFEED_ENCRYPTION_KEY_PREVIOUS', '...' );`, open the Google import page once, then remove that line.
 
 For client sites, the strongest setup is all three: the Client ID and Client Secret as constants, and a dedicated encryption key that is unique to the site.
 
@@ -212,7 +215,7 @@ Google's sign-in returns to your site with a one-time code in the address. It ex
 <!-- github -->
 = How do I know an update really came from the developer? =
 
-Updates are installed only from the `if-reviews.zip` file of a published GitHub release, and releases cannot be changed once published. Each release is signed by GitHub, and you can check a downloaded file with the GitHub command line tool: `gh release verify-asset v2.9.1 if-reviews.zip -R yog18r/Wordpress-Reviews`. On sites where you want to review every release first, turn automatic plugin updates off for Candid Reviews and update by hand.
+Updates are installed only from the `if-reviews.zip` file of a published GitHub release, and releases cannot be changed once published. Each release is signed by GitHub, and you can check a downloaded file with the GitHub command line tool: `gh release verify-asset v2.9.1 if-reviews.zip -R yog18r/Wordpress-Reviews`. On sites where you want to review every release first, turn automatic plugin updates off for Wholefeed Customer Reviews and update by hand.
 
 <!-- /github -->
 = Can I hide a bad review? =
@@ -241,15 +244,15 @@ Yes. Give reviews categories (Reviews → Categories) and use `category="slug"` 
 
 = How do I get more reviews? =
 
-Turn on the "Leave us a review" buttons in Display Settings and paste your review links. The Google link in particular (from "Ask for reviews" in Google Business Profile) opens the review form directly, which removes most of the friction. Put `[if_reviews_buttons]` on a thank-you page or in your footer as well.
+Turn on the "Leave us a review" buttons in Display Settings and paste your review links. The Google link in particular (from "Ask for reviews" in Google Business Profile) opens the review form directly, which removes most of the friction. Put `[wholefeed_buttons]` on a thank-you page or in your footer as well.
 
 = Can I show only my Google reviews in one place and everything elsewhere? =
 
-Yes: `[if_reviews source="google"]` on one page and `[if_reviews]` on another. Each instance calculates its own header from the reviews it includes.
+Yes: `[wholefeed_reviews source="google"]` on one page and `[wholefeed_reviews]` on another. Each instance calculates its own header from the reviews it includes.
 
 = I have dozens of reviews. What is the best layout? =
 
-A carousel keeps the page short: `[if_reviews layout="carousel"]`. If you prefer a grid, cap it and let visitors expand: `[if_reviews limit="6"]`. Both can be set as defaults in Display Settings.
+A carousel keeps the page short: `[wholefeed_reviews layout="carousel"]`. If you prefer a grid, cap it and let visitors expand: `[wholefeed_reviews limit="6"]`. Both can be set as defaults in Display Settings.
 
 = Will the reviews follow my theme's dark mode? =
 
@@ -282,6 +285,16 @@ No. The plugin declares its own update source, so WordPress will never offer an 
 5. Reviews → Display Settings → Appearance, with style presets and a live preview.
 
 == Changelog ==
+
+= 4.0.0 =
+Renamed to **Wholefeed Customer Reviews**, at the request of the WordPress.org plugin review team. Back up your database before updating, as for any major version.
+
+* Changed: every name the plugin stores or registers now starts with `wholefeed`. Reviews, categories, settings and the Google connection move to the new names automatically, once, the first time a page loads after updating.
+* Changed: the shortcodes are `[wholefeed_reviews]`, `[wholefeed_review]`, `[wholefeed_buttons]` and `[wholefeed_rating]`. On sites updated from an earlier version, the earlier shortcodes, blocks, developer filters, wp-config.php constants and Google sign-in address all keep working, so there is nothing to edit.
+* Changed: PHP code that calls the plugin's own functions (`if_reviews_...()`) needs the new `wholefeed_` names.
+* New: when a limit leaves out reviews visitors can't load, the widget says so ("Showing 5 of 24 reviews.").
+* Fixed: in the Google import preview, "Link to another Google review" refused every choice and blocked Apply (since 2.9.1).
+* Improved: admin scripts are separate files instead of inline, and notices appear only on the Reviews list and can be dismissed.
 
 = 3.0.1 =
 * Improved: with "Highest rating first", the "Show more" setting is now visibly locked on (ticked and greyed out, in Display Settings and the Reviews block), with a note explaining why and suggesting Featured Review blocks to show particular reviews. Other orders can still turn it off.
@@ -459,6 +472,9 @@ Checked against Chrome's Modern Web Guidance; fixes from that review:
 * Initial release: Reviews custom post type, admin meta box, automatic initials and the `[if_reviews]` shortcode.
 
 == Upgrade Notice ==
+
+= 4.0.0 =
+Renamed to Wholefeed Customer Reviews. Your reviews, settings and Google connection move across automatically and existing shortcodes and blocks keep working. Back up your database first.
 
 = 3.0.1 =
 Makes it clear in the settings that "Show more" stays on with "Highest rating first".

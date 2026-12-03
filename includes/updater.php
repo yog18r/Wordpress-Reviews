@@ -7,7 +7,7 @@
  * GitHub, WordPress shows the update on the Plugins screen like any
  * other plugin.
  *
- * @package IF_Reviews
+ * @package Wholefeed
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Runs on `init` rather than at include time so the plugin stays usable
  * even if the library is removed, and so the behaviour can be filtered.
  */
-function if_reviews_init_update_checker() {
+function wholefeed_init_update_checker() {
 
 	/**
 	 * Filter whether GitHub update checks are enabled.
@@ -30,11 +30,11 @@ function if_reviews_init_update_checker() {
 	 *
 	 * @param bool $enabled Default true.
 	 */
-	if ( ! apply_filters( 'if_reviews_update_checker_enabled', true ) ) {
+	if ( ! apply_filters( 'wholefeed_update_checker_enabled', true ) ) {
 		return;
 	}
 
-	$loader = IF_REVIEWS_PATH . 'vendor/plugin-update-checker/plugin-update-checker.php';
+	$loader = WHOLEFEED_PATH . 'vendor/plugin-update-checker/plugin-update-checker.php';
 
 	if ( ! file_exists( $loader ) ) {
 		return;
@@ -47,8 +47,8 @@ function if_reviews_init_update_checker() {
 	}
 
 	$checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
-		IF_REVIEWS_GITHUB_URL,
-		IF_REVIEWS_FILE,
+		WHOLEFEED_GITHUB_URL,
+		WHOLEFEED_FILE,
 		'if-reviews'
 	);
 
@@ -65,11 +65,11 @@ function if_reviews_init_update_checker() {
 		$api->enableReleaseAssets( '/^if-reviews\.zip$/i', defined( $require ) ? constant( $require ) : 2 );
 	}
 
-	add_filter( $checker->getUniqueName( 'vcs_update_detection_strategies' ), 'if_reviews_release_only_strategies' );
+	add_filter( $checker->getUniqueName( 'vcs_update_detection_strategies' ), 'wholefeed_release_only_strategies' );
 
-	add_filter( 'puc_request_info_result-if-reviews', 'if_reviews_fix_banner_sizes' );
+	add_filter( 'puc_request_info_result-if-reviews', 'wholefeed_fix_banner_sizes' );
 }
-add_action( 'init', 'if_reviews_init_update_checker' );
+add_action( 'init', 'wholefeed_init_update_checker' );
 
 /**
  * Keep only the "latest release" way of finding updates.
@@ -77,7 +77,7 @@ add_action( 'init', 'if_reviews_init_update_checker' );
  * @param array $strategies Update detection strategies, keyed by name.
  * @return array
  */
-function if_reviews_release_only_strategies( $strategies ) {
+function wholefeed_release_only_strategies( $strategies ) {
 	return array_intersect_key( (array) $strategies, array( 'latest_release' => true ) );
 }
 
@@ -89,7 +89,7 @@ function if_reviews_release_only_strategies( $strategies ) {
  * @param object|null $info Plugin info from the update checker.
  * @return object|null
  */
-function if_reviews_fix_banner_sizes( $info ) {
+function wholefeed_fix_banner_sizes( $info ) {
 
 	if ( ! is_object( $info ) || empty( $info->banners ) || ! is_array( $info->banners ) ) {
 		return $info;

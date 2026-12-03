@@ -2,7 +2,7 @@
 /**
  * Reviews → Import / Export: reviews in and out as CSV.
  *
- * @package IF_Reviews
+ * @package Wholefeed
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,21 +14,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return array<string, string>
  */
-function if_reviews_csv_columns() {
+function wholefeed_csv_columns() {
 
 	return array(
-		'reviewer_name' => __( 'Reviewer name. Required.', 'if-reviews' ),
-		'review_date'   => __( 'Date, preferably YYYY-MM-DD. DD/MM/YYYY and "August 2026" also work. Optional.', 'if-reviews' ),
-		'rating'        => __( 'Required. 1 to 5, or a fraction such as 4/5 or 8/10, which is converted to stars.', 'if-reviews' ),
-		'review_text'   => __( 'The review, exactly as written. Line breaks are kept.', 'if-reviews' ),
-		'source'        => __( 'google, facebook, trustpilot, yelp, productreview, direct or other. A platform name such as "Google" also works; an unknown name becomes "Other" with that name as its label. Blank means direct.', 'if-reviews' ),
-		'source_label'  => __( 'Platform name shown on the badge when source is "other". Optional.', 'if-reviews' ),
-		'review_url'    => __( 'Link to the original review. Optional.', 'if-reviews' ),
-		'categories'    => __( 'Category names separated by | (vertical bar), e.g. Mortgages|Insurance. Created if they do not exist. Optional.', 'if-reviews' ),
-		'pinned'        => __( 'yes to pin the review to the top. Blank means no.', 'if-reviews' ),
-		'display'       => __( 'yes or no. Blank means yes. "no" needs a hidden_reason; without one the review is imported as shown.', 'if-reviews' ),
-		'hidden_reason' => __( 'Why the review is hidden, when display is "no": spam, abusive, personal, unrelated or duplicate. A review can never be hidden for its rating.', 'if-reviews' ),
-		'status'        => __( 'publish or draft. Blank means publish.', 'if-reviews' ),
+		'reviewer_name' => __( 'Reviewer name. Required.', 'wholefeed-customer-reviews' ),
+		'review_date'   => __( 'Date, preferably YYYY-MM-DD. DD/MM/YYYY and "August 2026" also work. Optional.', 'wholefeed-customer-reviews' ),
+		'rating'        => __( 'Required. 1 to 5, or a fraction such as 4/5 or 8/10, which is converted to stars.', 'wholefeed-customer-reviews' ),
+		'review_text'   => __( 'The review, exactly as written. Line breaks are kept.', 'wholefeed-customer-reviews' ),
+		'source'        => __( 'google, facebook, trustpilot, yelp, productreview, direct or other. A platform name such as "Google" also works; an unknown name becomes "Other" with that name as its label. Blank means direct.', 'wholefeed-customer-reviews' ),
+		'source_label'  => __( 'Platform name shown on the badge when source is "other". Optional.', 'wholefeed-customer-reviews' ),
+		'review_url'    => __( 'Link to the original review. Optional.', 'wholefeed-customer-reviews' ),
+		'categories'    => __( 'Category names separated by | (vertical bar), e.g. Mortgages|Insurance. Created if they do not exist. Optional.', 'wholefeed-customer-reviews' ),
+		'pinned'        => __( 'yes to pin the review to the top. Blank means no.', 'wholefeed-customer-reviews' ),
+		'display'       => __( 'yes or no. Blank means yes. "no" needs a hidden_reason; without one the review is imported as shown.', 'wholefeed-customer-reviews' ),
+		'hidden_reason' => __( 'Why the review is hidden, when display is "no": spam, abusive, personal, unrelated or duplicate. A review can never be hidden for its rating.', 'wholefeed-customer-reviews' ),
+		'status'        => __( 'publish or draft. Blank means publish.', 'wholefeed-customer-reviews' ),
 	);
 }
 
@@ -37,7 +37,7 @@ function if_reviews_csv_columns() {
  *
  * @return array<string, string> alias => canonical column
  */
-function if_reviews_csv_aliases() {
+function wholefeed_csv_aliases() {
 
 	return array(
 		'name'          => 'reviewer_name',
@@ -73,29 +73,29 @@ function if_reviews_csv_aliases() {
 /**
  * Add "Import / Export" under the Reviews menu.
  */
-function if_reviews_add_import_export_page() {
+function wholefeed_add_import_export_page() {
 
 	add_submenu_page(
-		'edit.php?post_type=if_review',
-		__( 'Import / Export Reviews', 'if-reviews' ),
-		__( 'Import / Export', 'if-reviews' ),
+		'edit.php?post_type=wholefeed_review',
+		__( 'Import / Export Reviews', 'wholefeed-customer-reviews' ),
+		__( 'Import / Export', 'wholefeed-customer-reviews' ),
 		'manage_options',
-		'if-reviews-import-export',
-		'if_reviews_render_import_export_page'
+		'wholefeed-import-export',
+		'wholefeed_render_import_export_page'
 	);
 }
-add_action( 'admin_menu', 'if_reviews_add_import_export_page', 11 );
+add_action( 'admin_menu', 'wholefeed_add_import_export_page', 11 );
 
 /**
  * Render the page.
  */
-function if_reviews_render_import_export_page() {
+function wholefeed_render_import_export_page() {
 
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
 
-	$result_key = 'if_reviews_import_result_' . get_current_user_id();
+	$result_key = 'wholefeed_import_result_' . get_current_user_id();
 	$result     = get_transient( $result_key );
 
 	if ( $result ) {
@@ -103,7 +103,7 @@ function if_reviews_render_import_export_page() {
 	}
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'Import / Export Reviews', 'if-reviews' ); ?></h1>
+		<h1><?php esc_html_e( 'Import / Export Reviews', 'wholefeed-customer-reviews' ); ?></h1>
 
 		<?php if ( is_array( $result ) ) : ?>
 			<?php if ( ! empty( $result['fatal'] ) ) : ?>
@@ -115,7 +115,7 @@ function if_reviews_render_import_export_page() {
 						echo esc_html(
 							sprintf(
 								/* translators: 1: imported count, 2: duplicate count, 3: error count */
-								__( 'Import finished: %1$d reviews imported, %2$d skipped as duplicates, %3$d rows with errors.', 'if-reviews' ),
+								__( 'Import finished: %1$d reviews imported, %2$d skipped as duplicates, %3$d rows with errors.', 'wholefeed-customer-reviews' ),
 								(int) $result['imported'],
 								(int) $result['duplicates'],
 								(int) $result['error_count']
@@ -134,64 +134,64 @@ function if_reviews_render_import_export_page() {
 			<?php endif; ?>
 		<?php endif; ?>
 
-		<h2><?php esc_html_e( 'Export', 'if-reviews' ); ?></h2>
-		<p><?php esc_html_e( 'Download every review, including hidden ones and drafts, as a CSV file. Use it as a backup, to edit in a spreadsheet, or to move to another site.', 'if-reviews' ); ?></p>
+		<h2><?php esc_html_e( 'Export', 'wholefeed-customer-reviews' ); ?></h2>
+		<p><?php esc_html_e( 'Download every review, including hidden ones and drafts, as a CSV file. Use it as a backup, to edit in a spreadsheet, or to move to another site.', 'wholefeed-customer-reviews' ); ?></p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="if_reviews_export">
-			<?php wp_nonce_field( 'if_reviews_export' ); ?>
-			<?php submit_button( __( 'Download CSV', 'if-reviews' ), 'secondary', 'submit', false ); ?>
+			<input type="hidden" name="action" value="wholefeed_export">
+			<?php wp_nonce_field( 'wholefeed_export' ); ?>
+			<?php submit_button( __( 'Download CSV', 'wholefeed-customer-reviews' ), 'secondary', 'submit', false ); ?>
 		</form>
 
 		<hr style="margin: 28px 0;">
 
-		<h2><?php esc_html_e( 'Import', 'if-reviews' ); ?></h2>
+		<h2><?php esc_html_e( 'Import', 'wholefeed-customer-reviews' ); ?></h2>
 		<p>
-			<?php esc_html_e( 'Upload a CSV with a header row. Only reviewer_name and rating are required. Each row becomes a new review; nothing existing is modified.', 'if-reviews' ); ?>
-			<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=if_reviews_csv_template' ), 'if_reviews_csv_template' ) ); ?>"><?php esc_html_e( 'Download a template', 'if-reviews' ); ?></a>
+			<?php esc_html_e( 'Upload a CSV with a header row. Only reviewer_name and rating are required. Each row becomes a new review; nothing existing is modified.', 'wholefeed-customer-reviews' ); ?>
+			<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=wholefeed_csv_template' ), 'wholefeed_csv_template' ) ); ?>"><?php esc_html_e( 'Download a template', 'wholefeed-customer-reviews' ); ?></a>
 		</p>
 		<p class="description" style="max-width: 760px;">
 			<?php
 			echo wp_kses_post(
 				sprintf(
 					/* translators: %s: link to the Google import page */
-					__( 'Have a Google Business Profile? You can also connect it and import every Google review directly, using your own Google Cloud project: see %s. It is optional and off until you set it up.', 'if-reviews' ),
-					'<a href="' . esc_url( admin_url( 'edit.php?post_type=if_review&page=if-reviews-google' ) ) . '">' . esc_html__( 'Reviews → Google import', 'if-reviews' ) . '</a>'
+					__( 'Have a Google Business Profile? You can also connect it and import every Google review directly, using your own Google Cloud project: see %s. It is optional and off until you set it up.', 'wholefeed-customer-reviews' ),
+					'<a href="' . esc_url( admin_url( 'edit.php?post_type=wholefeed_review&page=wholefeed-google' ) ) . '">' . esc_html__( 'Reviews → Google import', 'wholefeed-customer-reviews' ) . '</a>'
 				)
 			);
 			?>
 		</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data" class="if-reviews-once">
-			<input type="hidden" name="action" value="if_reviews_import">
-			<?php wp_nonce_field( 'if_reviews_import' ); ?>
+			<input type="hidden" name="action" value="wholefeed_import">
+			<?php wp_nonce_field( 'wholefeed_import' ); ?>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="if_reviews_csv"><?php esc_html_e( 'CSV file', 'if-reviews' ); ?></label></th>
-					<td><input type="file" id="if_reviews_csv" name="if_reviews_csv" accept=".csv,text/csv,text/plain" required></td>
+					<th scope="row"><label for="wholefeed_csv"><?php esc_html_e( 'CSV file', 'wholefeed-customer-reviews' ); ?></label></th>
+					<td><input type="file" id="wholefeed_csv" name="wholefeed_csv" accept=".csv,text/csv,text/plain" required></td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Duplicates', 'if-reviews' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Duplicates', 'wholefeed-customer-reviews' ); ?></th>
 					<td>
 						<label>
 							<input type="checkbox" name="skip_duplicates" value="1" checked>
-							<?php esc_html_e( 'Skip rows that match an existing review (same name, date and text)', 'if-reviews' ); ?>
+							<?php esc_html_e( 'Skip rows that match an existing review (same name, date and text)', 'wholefeed-customer-reviews' ); ?>
 						</label>
-						<p class="description"><?php esc_html_e( 'Lets you re-import a corrected file without creating copies.', 'if-reviews' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Lets you re-import a corrected file without creating copies.', 'wholefeed-customer-reviews' ); ?></p>
 					</td>
 				</tr>
 			</table>
-			<?php submit_button( __( 'Import reviews', 'if-reviews' ) ); ?>
+			<?php submit_button( __( 'Import reviews', 'wholefeed-customer-reviews' ) ); ?>
 		</form>
 
-		<h3><?php esc_html_e( 'Columns', 'if-reviews' ); ?></h3>
+		<h3><?php esc_html_e( 'Columns', 'wholefeed-customer-reviews' ); ?></h3>
 		<table class="widefat striped" style="max-width: 900px;">
 			<thead>
 				<tr>
-					<th><?php esc_html_e( 'Header', 'if-reviews' ); ?></th>
-					<th><?php esc_html_e( 'Content', 'if-reviews' ); ?></th>
+					<th><?php esc_html_e( 'Header', 'wholefeed-customer-reviews' ); ?></th>
+					<th><?php esc_html_e( 'Content', 'wholefeed-customer-reviews' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
-				<?php foreach ( if_reviews_csv_columns() as $column => $help ) : ?>
+				<?php foreach ( wholefeed_csv_columns() as $column => $help ) : ?>
 					<tr>
 						<td><code><?php echo esc_html( $column ); ?></code></td>
 						<td><?php echo esc_html( $help ); ?></td>
@@ -200,7 +200,7 @@ function if_reviews_render_import_export_page() {
 			</tbody>
 		</table>
 		<p class="description" style="max-width: 900px;">
-			<?php esc_html_e( 'Column order does not matter, and common alternatives such as "name", "date", "stars", "text" and "platform" are recognised. Ratings above 5 are read as a mark out of 10 (or out of 100 above 10). Ambiguous dates such as 07/05/2025 are read day first.', 'if-reviews' ); ?>
+			<?php esc_html_e( 'Column order does not matter, and common alternatives such as "name", "date", "stars", "text" and "platform" are recognised. Ratings above 5 are read as a mark out of 10 (or out of 100 above 10). Ambiguous dates such as 07/05/2025 are read day first.', 'wholefeed-customer-reviews' ); ?>
 		</p>
 	</div>
 	<?php
@@ -213,35 +213,35 @@ function if_reviews_render_import_export_page() {
 /**
  * Stream all reviews as CSV.
  */
-function if_reviews_handle_export() {
+function wholefeed_handle_export() {
 
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'You do not have permission to export reviews.', 'if-reviews' ) );
+		wp_die( esc_html__( 'You do not have permission to export reviews.', 'wholefeed-customer-reviews' ) );
 	}
 
-	check_admin_referer( 'if_reviews_export' );
+	check_admin_referer( 'wholefeed_export' );
 
-	if_reviews_send_csv_headers( 'if-reviews-' . wp_date( 'Y-m-d' ) . '.csv' );
+	wholefeed_send_csv_headers( 'if-reviews-' . wp_date( 'Y-m-d' ) . '.csv' );
 
 	$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
 
-	if_reviews_write_csv( $out );
+	wholefeed_write_csv( $out );
 
 	fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 	exit;
 }
-add_action( 'admin_post_if_reviews_export', 'if_reviews_handle_export' );
+add_action( 'admin_post_wholefeed_export', 'wholefeed_handle_export' );
 
 /**
  * Write every review as CSV rows to an open stream.
  *
  * @param resource $out Writable stream.
  */
-function if_reviews_write_csv( $out ) {
+function wholefeed_write_csv( $out ) {
 
 	$ids = get_posts(
 		array(
-			'post_type'      => 'if_review',
+			'post_type'      => 'wholefeed_review',
 			'post_status'    => array( 'publish', 'draft', 'pending', 'private' ),
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
@@ -253,63 +253,63 @@ function if_reviews_write_csv( $out ) {
 
 	update_meta_cache( 'post', $ids );
 
-	fputcsv( $out, array_keys( if_reviews_csv_columns() ), ',', '"', '' );
+	fputcsv( $out, array_keys( wholefeed_csv_columns() ), ',', '"', '' );
 
 	foreach ( $ids as $id ) {
 
-		$display = get_post_meta( $id, '_if_display_on_website', true );
-		$source  = (string) get_post_meta( $id, '_if_source', true );
-		$terms   = get_the_terms( $id, 'if_review_category' );
+		$display = get_post_meta( $id, '_wholefeed_display_on_website', true );
+		$source  = (string) get_post_meta( $id, '_wholefeed_source', true );
+		$terms   = get_the_terms( $id, 'wholefeed_review_category' );
 
 		$row = array(
-			'reviewer_name' => get_post_meta( $id, '_if_reviewer_name', true ),
-			'review_date'   => get_post_meta( $id, '_if_review_date', true ),
-			'rating'        => (int) get_post_meta( $id, '_if_rating', true ),
-			'review_text'   => get_post_meta( $id, '_if_review_text', true ),
+			'reviewer_name' => get_post_meta( $id, '_wholefeed_reviewer_name', true ),
+			'review_date'   => get_post_meta( $id, '_wholefeed_review_date', true ),
+			'rating'        => (int) get_post_meta( $id, '_wholefeed_rating', true ),
+			'review_text'   => get_post_meta( $id, '_wholefeed_review_text', true ),
 			'source'        => '' === $source ? 'direct' : $source,
-			'source_label'  => get_post_meta( $id, '_if_source_label', true ),
-			'review_url'    => get_post_meta( $id, '_if_review_url', true ),
+			'source_label'  => get_post_meta( $id, '_wholefeed_source_label', true ),
+			'review_url'    => get_post_meta( $id, '_wholefeed_review_url', true ),
 			'categories'    => is_array( $terms ) ? implode( '|', wp_list_pluck( $terms, 'name' ) ) : '',
-			'pinned'        => ( '1' === get_post_meta( $id, '_if_pinned', true ) ) ? 'yes' : 'no',
+			'pinned'        => ( '1' === get_post_meta( $id, '_wholefeed_pinned', true ) ) ? 'yes' : 'no',
 			'display'       => ( '' === $display || '1' === $display ) ? 'yes' : 'no',
-			'hidden_reason' => if_reviews_hidden_reason( $id ),
+			'hidden_reason' => wholefeed_hidden_reason( $id ),
 			'status'        => get_post_status( $id ),
 		);
 
-		fputcsv( $out, array_map( 'if_reviews_csv_cell', $row ), ',', '"', '' );
+		fputcsv( $out, array_map( 'wholefeed_csv_cell', $row ), ',', '"', '' );
 	}
 }
 
 /**
  * Download a one-row template.
  */
-function if_reviews_handle_csv_template() {
+function wholefeed_handle_csv_template() {
 
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'You do not have permission to do that.', 'if-reviews' ) );
+		wp_die( esc_html__( 'You do not have permission to do that.', 'wholefeed-customer-reviews' ) );
 	}
 
-	check_admin_referer( 'if_reviews_csv_template' );
+	check_admin_referer( 'wholefeed_csv_template' );
 
-	if_reviews_send_csv_headers( 'if-reviews-template.csv' );
+	wholefeed_send_csv_headers( 'wholefeed-template.csv' );
 
 	$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
 
-	fputcsv( $out, array_keys( if_reviews_csv_columns() ), ',', '"', '' );
+	fputcsv( $out, array_keys( wholefeed_csv_columns() ), ',', '"', '' );
 	fputcsv( $out, array( 'Alex T', '2026-08-14', '5', 'Clear advice and quick to respond.', 'google', '', 'https://www.google.com/maps/place/example', 'Mortgages', 'yes', 'yes', '', 'publish' ), ',', '"', '' );
 	fputcsv( $out, array( 'Sam Lee', '2026-06-02', '8/10', 'Very helpful through a complicated process.', 'Tripadvisor', '', '', 'Insurance|Mortgages', '', 'yes', '', 'publish' ), ',', '"', '' );
 
 	fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 	exit;
 }
-add_action( 'admin_post_if_reviews_csv_template', 'if_reviews_handle_csv_template' );
+add_action( 'admin_post_wholefeed_csv_template', 'wholefeed_handle_csv_template' );
 
 /**
  * Headers for a CSV download, with a UTF-8 BOM so Excel reads accents.
  *
  * @param string $filename Download name.
  */
-function if_reviews_send_csv_headers( $filename ) {
+function wholefeed_send_csv_headers( $filename ) {
 
 	nocache_headers();
 	header( 'Content-Type: text/csv; charset=utf-8' );
@@ -324,7 +324,7 @@ function if_reviews_send_csv_headers( $filename ) {
  * @param mixed $value Cell value.
  * @return string
  */
-function if_reviews_csv_cell( $value ) {
+function wholefeed_csv_cell( $value ) {
 
 	$value = (string) $value;
 
@@ -344,25 +344,25 @@ function if_reviews_csv_cell( $value ) {
 /**
  * Handle the upload, create reviews, store a summary, redirect back.
  */
-function if_reviews_handle_import() {
+function wholefeed_handle_import() {
 
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'You do not have permission to import reviews.', 'if-reviews' ) );
+		wp_die( esc_html__( 'You do not have permission to import reviews.', 'wholefeed-customer-reviews' ) );
 	}
 
-	check_admin_referer( 'if_reviews_import' );
+	check_admin_referer( 'wholefeed_import' );
 
-	$result = if_reviews_import_csv_upload(
-		isset( $_FILES['if_reviews_csv'] ) ? $_FILES['if_reviews_csv'] : null, // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- validated in the function.
+	$result = wholefeed_import_csv_upload(
+		isset( $_FILES['wholefeed_csv'] ) ? $_FILES['wholefeed_csv'] : null, // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- validated in the function.
 		! empty( $_POST['skip_duplicates'] )
 	);
 
-	set_transient( 'if_reviews_import_result_' . get_current_user_id(), $result, 5 * MINUTE_IN_SECONDS );
+	set_transient( 'wholefeed_import_result_' . get_current_user_id(), $result, 5 * MINUTE_IN_SECONDS );
 
-	wp_safe_redirect( admin_url( 'edit.php?post_type=if_review&page=if-reviews-import-export&imported=1' ) );
+	wp_safe_redirect( admin_url( 'edit.php?post_type=wholefeed_review&page=wholefeed-import-export&imported=1' ) );
 	exit;
 }
-add_action( 'admin_post_if_reviews_import', 'if_reviews_handle_import' );
+add_action( 'admin_post_wholefeed_import', 'wholefeed_handle_import' );
 
 /**
  * Validate an uploaded CSV and import it.
@@ -371,18 +371,18 @@ add_action( 'admin_post_if_reviews_import', 'if_reviews_handle_import' );
  * @param bool       $skip_duplicates Skip rows matching existing reviews.
  * @return array Summary: fatal | imported, duplicates, error_count, errors.
  */
-function if_reviews_import_csv_upload( $file, $skip_duplicates ) {
+function wholefeed_import_csv_upload( $file, $skip_duplicates ) {
 
 	if ( ! is_array( $file ) || ! isset( $file['error'] ) || UPLOAD_ERR_OK !== (int) $file['error'] ) {
-		return array( 'fatal' => __( 'No file was uploaded, or the upload failed. Check the file size limit of your server.', 'if-reviews' ) );
+		return array( 'fatal' => __( 'No file was uploaded, or the upload failed. Check the file size limit of your server.', 'wholefeed-customer-reviews' ) );
 	}
 
 	if ( empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
-		return array( 'fatal' => __( 'The upload could not be read.', 'if-reviews' ) );
+		return array( 'fatal' => __( 'The upload could not be read.', 'wholefeed-customer-reviews' ) );
 	}
 
 	if ( (int) $file['size'] > 5 * MB_IN_BYTES ) {
-		return array( 'fatal' => __( 'The file is larger than 5 MB. Split it into smaller files.', 'if-reviews' ) );
+		return array( 'fatal' => __( 'The file is larger than 5 MB. Split it into smaller files.', 'wholefeed-customer-reviews' ) );
 	}
 
 	$type = wp_check_filetype(
@@ -394,18 +394,18 @@ function if_reviews_import_csv_upload( $file, $skip_duplicates ) {
 	);
 
 	if ( empty( $type['ext'] ) ) {
-		return array( 'fatal' => __( 'Only .csv files can be imported.', 'if-reviews' ) );
+		return array( 'fatal' => __( 'Only .csv files can be imported.', 'wholefeed-customer-reviews' ) );
 	}
 
 	$handle = fopen( $file['tmp_name'], 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
 
 	if ( ! $handle ) {
-		return array( 'fatal' => __( 'The file could not be opened.', 'if-reviews' ) );
+		return array( 'fatal' => __( 'The file could not be opened.', 'wholefeed-customer-reviews' ) );
 	}
 
-	if_reviews_begin_bulk();
-	$result = if_reviews_import_csv_stream( $handle, $skip_duplicates );
-	if_reviews_end_bulk();
+	wholefeed_begin_bulk();
+	$result = wholefeed_import_csv_stream( $handle, $skip_duplicates );
+	wholefeed_end_bulk();
 
 	fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 
@@ -419,21 +419,21 @@ function if_reviews_import_csv_upload( $file, $skip_duplicates ) {
  * @param bool     $skip_duplicates Skip rows matching existing reviews.
  * @return array Summary.
  */
-function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
+function wholefeed_import_csv_stream( $handle, $skip_duplicates ) {
 
 	// Header line: strip a UTF-8 BOM, detect a semicolon-separated file.
 	$first = fgets( $handle );
 
 	if ( false === $first ) {
-		return array( 'fatal' => __( 'The file is empty.', 'if-reviews' ) );
+		return array( 'fatal' => __( 'The file is empty.', 'wholefeed-customer-reviews' ) );
 	}
 
 	$first     = preg_replace( '/^\xEF\xBB\xBF/', '', $first );
 	$delimiter = ( substr_count( $first, ';' ) > substr_count( $first, ',' ) ) ? ';' : ',';
 	$headers   = str_getcsv( $first, $delimiter, '"', '' );
 	$columns   = array();
-	$aliases   = if_reviews_csv_aliases();
-	$known     = array_keys( if_reviews_csv_columns() );
+	$aliases   = wholefeed_csv_aliases();
+	$known     = array_keys( wholefeed_csv_columns() );
 
 	foreach ( $headers as $index => $header ) {
 
@@ -450,11 +450,11 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
 	}
 
 	if ( ! isset( $columns['reviewer_name'], $columns['rating'] ) ) {
-		return array( 'fatal' => __( 'The header row must include at least "reviewer_name" and "rating". Download the template to see the expected format.', 'if-reviews' ) );
+		return array( 'fatal' => __( 'The header row must include at least "reviewer_name" and "rating". Download the template to see the expected format.', 'wholefeed-customer-reviews' ) );
 	}
 
-	$existing = $skip_duplicates ? if_reviews_existing_fingerprints() : array();
-	$sources  = if_reviews_get_sources();
+	$existing = $skip_duplicates ? wholefeed_existing_fingerprints() : array();
+	$sources  = wholefeed_get_sources();
 
 	$imported   = 0;
 	$duplicates = 0;
@@ -469,7 +469,7 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
 		if ( $line - 1 > $max_rows ) {
 			$errors[] = sprintf(
 				/* translators: %d: maximum rows */
-				__( 'Stopped after %d rows. Import the rest in a second file.', 'if-reviews' ),
+				__( 'Stopped after %d rows. Import the rest in a second file.', 'wholefeed-customer-reviews' ),
 				$max_rows
 			);
 			break;
@@ -484,36 +484,36 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
 			if ( ! isset( $columns[ $column ] ) || ! isset( $row[ $columns[ $column ] ] ) ) {
 				return '';
 			}
-			return if_reviews_csv_uncell( (string) $row[ $columns[ $column ] ] );
+			return wholefeed_csv_uncell( (string) $row[ $columns[ $column ] ] );
 		};
 
 		$name = sanitize_text_field( $get( 'reviewer_name' ) );
 
 		if ( '' === $name ) {
 			/* translators: %d: CSV line number */
-			$errors[] = sprintf( __( 'Line %d: missing reviewer name.', 'if-reviews' ), $line );
+			$errors[] = sprintf( __( 'Line %d: missing reviewer name.', 'wholefeed-customer-reviews' ), $line );
 			continue;
 		}
 
-		$rating = if_reviews_parse_rating( $get( 'rating' ) );
+		$rating = wholefeed_parse_rating( $get( 'rating' ) );
 
 		if ( $rating < 1 ) {
 			/* translators: 1: CSV line number, 2: the rating value */
-			$errors[] = sprintf( __( 'Line %1$d: could not read the rating "%2$s".', 'if-reviews' ), $line, $get( 'rating' ) );
+			$errors[] = sprintf( __( 'Line %1$d: could not read the rating "%2$s".', 'wholefeed-customer-reviews' ), $line, $get( 'rating' ) );
 			continue;
 		}
 
 		$raw_date = $get( 'review_date' );
-		$date     = if_reviews_parse_date( $raw_date );
+		$date     = wholefeed_parse_date( $raw_date );
 
 		if ( '' !== trim( $raw_date ) && '' === $date ) {
 			/* translators: 1: CSV line number, 2: the date value */
-			$errors[] = sprintf( __( 'Line %1$d: date "%2$s" not understood; imported without a date.', 'if-reviews' ), $line, $raw_date );
+			$errors[] = sprintf( __( 'Line %1$d: date "%2$s" not understood; imported without a date.', 'wholefeed-customer-reviews' ), $line, $raw_date );
 		}
 
 		$text = sanitize_textarea_field( $get( 'review_text' ) );
 
-		list( $source_key, $source_label ) = if_reviews_resolve_source( $get( 'source' ), $sources );
+		list( $source_key, $source_label ) = wholefeed_resolve_source( $get( 'source' ), $sources );
 
 		$custom_label = sanitize_text_field( $get( 'source_label' ) );
 
@@ -521,18 +521,18 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
 			$source_label = $custom_label;
 		}
 
-		$url     = if_reviews_sanitize_url( $get( 'review_url' ) );
-		$display = if_reviews_parse_yes_no( $get( 'display' ), true ) ? '1' : '0';
-		$reason  = '1' === $display ? '' : if_reviews_csv_hidden_reason( $get( 'hidden_reason' ) );
+		$url     = wholefeed_sanitize_url( $get( 'review_url' ) );
+		$display = wholefeed_parse_yes_no( $get( 'display' ), true ) ? '1' : '0';
+		$reason  = '1' === $display ? '' : wholefeed_csv_hidden_reason( $get( 'hidden_reason' ) );
 
 		// Hidden only with an allowed reason ("reason needed" is kept as
 		// it is, from a file exported by this plugin); otherwise shown.
 		if ( '0' === $display && '' === $reason ) {
 			$display = '1';
 			/* translators: %d: CSV line number */
-			$errors[] = sprintf( __( 'Line %d: display is "no" but there is no valid hidden_reason (spam, abusive, personal, unrelated or duplicate); imported as shown.', 'if-reviews' ), $line );
+			$errors[] = sprintf( __( 'Line %d: display is "no" but there is no valid hidden_reason (spam, abusive, personal, unrelated or duplicate); imported as shown.', 'wholefeed-customer-reviews' ), $line );
 		}
-		$pinned  = if_reviews_parse_yes_no( $get( 'pinned' ), false ) ? '1' : '0';
+		$pinned  = wholefeed_parse_yes_no( $get( 'pinned' ), false ) ? '1' : '0';
 		$status  = ( 'draft' === strtolower( trim( $get( 'status' ) ) ) ) ? 'draft' : 'publish';
 
 		$category_names = array_values(
@@ -543,7 +543,7 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
 
 		if ( $skip_duplicates ) {
 
-			$fingerprint = if_reviews_review_fingerprint( $name, $date, $text );
+			$fingerprint = wholefeed_review_fingerprint( $name, $date, $text );
 
 			if ( isset( $existing[ $fingerprint ] ) ) {
 				$duplicates++;
@@ -556,20 +556,20 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
 		$post_id = wp_insert_post(
 			wp_slash(
 				array(
-					'post_type'   => 'if_review',
+					'post_type'   => 'wholefeed_review',
 					'post_status' => $status,
 					'post_title'  => $name,
 					'meta_input'  => array(
-						'_if_reviewer_name'      => $name,
-						'_if_review_date'        => $date,
-						'_if_rating'             => $rating,
-						'_if_review_text'        => $text,
-						'_if_source'             => $source_key,
-						'_if_source_label'       => 'other' === $source_key ? $source_label : '',
-						'_if_review_url'         => $url,
-						'_if_display_on_website' => $display,
-						'_if_hidden_reason'      => $reason,
-						'_if_pinned'             => $pinned,
+						'_wholefeed_reviewer_name'      => $name,
+						'_wholefeed_review_date'        => $date,
+						'_wholefeed_rating'             => $rating,
+						'_wholefeed_review_text'        => $text,
+						'_wholefeed_source'             => $source_key,
+						'_wholefeed_source_label'       => 'other' === $source_key ? $source_label : '',
+						'_wholefeed_review_url'         => $url,
+						'_wholefeed_display_on_website' => $display,
+						'_wholefeed_hidden_reason'      => $reason,
+						'_wholefeed_pinned'             => $pinned,
 					),
 				)
 			),
@@ -578,13 +578,13 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
 
 		if ( is_wp_error( $post_id ) ) {
 			/* translators: 1: CSV line number, 2: error message */
-			$errors[] = sprintf( __( 'Line %1$d: %2$s', 'if-reviews' ), $line, $post_id->get_error_message() );
+			$errors[] = sprintf( __( 'Line %1$d: %2$s', 'wholefeed-customer-reviews' ), $line, $post_id->get_error_message() );
 			continue;
 		}
 
 		if ( ! empty( $category_names ) ) {
 			// Names are matched to existing terms or created.
-			wp_set_object_terms( $post_id, $category_names, 'if_review_category' );
+			wp_set_object_terms( $post_id, $category_names, 'wholefeed_review_category' );
 		}
 
 		$imported++;
@@ -596,7 +596,7 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
 		$errors   = array_slice( $errors, 0, 20 );
 		$errors[] = sprintf(
 			/* translators: %d: number of further messages */
-			__( '…and %d more.', 'if-reviews' ),
+			__( '…and %d more.', 'wholefeed-customer-reviews' ),
 			$error_count - 20
 		);
 	}
@@ -616,15 +616,15 @@ function if_reviews_import_csv_stream( $handle, $skip_duplicates ) {
  * @param string $value Cell value.
  * @return string
  */
-function if_reviews_csv_hidden_reason( $value ) {
+function wholefeed_csv_hidden_reason( $value ) {
 
 	$value = strtolower( trim( (string) $value ) );
 
-	if ( IF_REVIEWS_REASON_NEEDED === $value ) {
-		return IF_REVIEWS_REASON_NEEDED;
+	if ( WHOLEFEED_REASON_NEEDED === $value ) {
+		return WHOLEFEED_REASON_NEEDED;
 	}
 
-	foreach ( if_reviews_hide_reasons() as $key => $label ) {
+	foreach ( wholefeed_hide_reasons() as $key => $label ) {
 		if ( $value === $key || $value === strtolower( $label ) ) {
 			return $key;
 		}
@@ -634,12 +634,12 @@ function if_reviews_csv_hidden_reason( $value ) {
 }
 
 /**
- * Undo if_reviews_csv_cell(): drop a protective leading apostrophe.
+ * Undo wholefeed_csv_cell(): drop a protective leading apostrophe.
  *
  * @param string $value Cell value.
  * @return string
  */
-function if_reviews_csv_uncell( $value ) {
+function wholefeed_csv_uncell( $value ) {
 
 	if ( strlen( $value ) > 1 && "'" === $value[0] && in_array( $value[1], array( '=', '+', '-', '@', "\t", "\r" ), true ) ) {
 		return substr( $value, 1 );
@@ -653,11 +653,11 @@ function if_reviews_csv_uncell( $value ) {
  *
  * @return array<string, true>
  */
-function if_reviews_existing_fingerprints() {
+function wholefeed_existing_fingerprints() {
 
 	$ids = get_posts(
 		array(
-			'post_type'      => 'if_review',
+			'post_type'      => 'wholefeed_review',
 			'post_status'    => array( 'publish', 'draft', 'pending', 'private' ),
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
@@ -670,10 +670,10 @@ function if_reviews_existing_fingerprints() {
 	$fingerprints = array();
 
 	foreach ( $ids as $id ) {
-		$fingerprints[ if_reviews_review_fingerprint(
-			get_post_meta( $id, '_if_reviewer_name', true ),
-			get_post_meta( $id, '_if_review_date', true ),
-			get_post_meta( $id, '_if_review_text', true )
+		$fingerprints[ wholefeed_review_fingerprint(
+			get_post_meta( $id, '_wholefeed_reviewer_name', true ),
+			get_post_meta( $id, '_wholefeed_review_date', true ),
+			get_post_meta( $id, '_wholefeed_review_text', true )
 		) ] = true;
 	}
 
@@ -688,10 +688,10 @@ function if_reviews_existing_fingerprints() {
  * @param string $text Review text.
  * @return string
  */
-function if_reviews_review_fingerprint( $name, $date, $text ) {
+function wholefeed_review_fingerprint( $name, $date, $text ) {
 
 	$normalise = function ( $value ) {
-		return if_reviews_strtolower( preg_replace( '/\s+/u', ' ', trim( (string) $value ) ) );
+		return wholefeed_strtolower( preg_replace( '/\s+/u', ' ', trim( (string) $value ) ) );
 	};
 
 	return md5( $normalise( $name ) . '|' . trim( (string) $date ) . '|' . $normalise( $text ) );
@@ -706,7 +706,7 @@ function if_reviews_review_fingerprint( $name, $date, $text ) {
  * @param string $raw Cell value.
  * @return int
  */
-function if_reviews_parse_rating( $raw ) {
+function wholefeed_parse_rating( $raw ) {
 
 	$raw = trim( (string) $raw );
 
@@ -755,7 +755,7 @@ function if_reviews_parse_rating( $raw ) {
  * @param string $raw Cell value.
  * @return string
  */
-function if_reviews_parse_date( $raw ) {
+function wholefeed_parse_date( $raw ) {
 
 	$raw = trim( (string) $raw );
 
@@ -798,10 +798,10 @@ function if_reviews_parse_date( $raw ) {
  * Map a CSV source value to a known key, or to "other" with a label.
  *
  * @param string $raw     Cell value.
- * @param array  $sources From if_reviews_get_sources().
+ * @param array  $sources From wholefeed_get_sources().
  * @return array{0:string,1:string} [key, label]
  */
-function if_reviews_resolve_source( $raw, $sources ) {
+function wholefeed_resolve_source( $raw, $sources ) {
 
 	$raw = trim( (string) $raw );
 
@@ -831,7 +831,7 @@ function if_reviews_resolve_source( $raw, $sources ) {
  * @param bool   $default Value for blank cells.
  * @return bool
  */
-function if_reviews_parse_yes_no( $raw, $default ) {
+function wholefeed_parse_yes_no( $raw, $default ) {
 
 	$raw = strtolower( trim( (string) $raw ) );
 

@@ -1,14 +1,14 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "if-reviews/featured",
-	"version": "3.0.1",
+	"name": "wholefeed/featured",
+	"version": "4.0.0",
 	"title": "Featured Review",
 	"category": "widgets",
 	"icon": "format-quote",
 	"description": "One review on its own as a highlighted quote, for landing pages and sidebars.",
 	"keywords": [ "review", "testimonial", "quote" ],
-	"textdomain": "if-reviews",
+	"textdomain": "wholefeed-customer-reviews",
 	"attributes": {
 		"reviewId": { "type": "number", "default": 0 },
 		"scheme": { "type": "string", "default": "" },
@@ -22,5 +22,5 @@
 		"html": false
 	},
 	"editorScript": "file:./block.js",
-	"editorStyle": "if-reviews-style"
+	"editorStyle": "wholefeed-style"
 }

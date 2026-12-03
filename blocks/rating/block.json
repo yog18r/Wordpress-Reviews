@@ -1,14 +1,14 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "if-reviews/rating",
-	"version": "3.0.1",
+	"name": "wholefeed/rating",
+	"version": "4.0.0",
 	"title": "Rating Badge",
 	"category": "widgets",
 	"icon": "star-half",
 	"description": "A compact \"4.8 from 120 reviews\" badge for headers, footers and calls to action.",
 	"keywords": [ "rating", "reviews", "stars", "badge" ],
-	"textdomain": "if-reviews",
+	"textdomain": "wholefeed-customer-reviews",
 	"attributes": {
 		"source": { "type": "string", "default": "" },
 		"category": { "type": "string", "default": "" },
@@ -20,5 +20,5 @@
 		"html": false
 	},
 	"editorScript": "file:./block.js",
-	"editorStyle": "if-reviews-style"
+	"editorStyle": "wholefeed-style"
 }

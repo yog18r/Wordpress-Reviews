@@ -68,6 +68,12 @@ phase database-key
 docker exec "$NAME-wp" sh -c "mv wp-config.bak wp-config.php"
 phase keys-restored
 
+# Upgrading from 3.0.1, whose data and constants have the earlier names.
+OLDKEY=an-earlier-dedicated-key-of-32-characters
+phase legacy-seed IFR_ENCRYPTION_KEY=$OLDKEY
+phase legacy-wait IFR_OLD_ENCRYPTION_KEY=$OLDKEY IFR_OLD_ACTIVE=1
+phase legacy-moved IFR_OLD_ENCRYPTION_KEY=$OLDKEY IFR_OLD_FILTER=1
+
 phase before-uninstall
 wp -- plugin uninstall if-reviews --deactivate --skip-delete >/dev/null
 phase after-uninstall

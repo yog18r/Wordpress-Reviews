@@ -2,7 +2,7 @@
 /**
  * Options, sanitisation and small formatting helpers.
  *
- * @package IF_Reviews
+ * @package Wholefeed
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The option name everything is stored under: one array, one row in
  * wp_options, easy to export/import.
  */
-define( 'IF_REVIEWS_OPTION_KEY', 'if_reviews_options' );
+define( 'WHOLEFEED_OPTION_KEY', 'wholefeed_options' );
 
 /**
  * Default settings.
@@ -23,7 +23,7 @@ define( 'IF_REVIEWS_OPTION_KEY', 'if_reviews_options' );
  *
  * @return array
  */
-function if_reviews_default_options() {
+function wholefeed_default_options() {
 
 	return array(
 		// Appearance.
@@ -54,7 +54,7 @@ function if_reviews_default_options() {
 		'card_align'         => 'start',
 		'avatar_shape'       => 'circle',
 		// New sites follow the theme; sites updated from older versions keep
-		// "light" (see if_reviews_upgrade()).
+		// "light" (see wholefeed_upgrade()).
 		'color_scheme'       => 'theme',
 		'card_style'         => 'shadow',
 		'hover_lift'         => 0,
@@ -98,14 +98,16 @@ function if_reviews_default_options() {
  *
  * @return array
  */
-function if_reviews_get_options() {
+function wholefeed_get_options() {
 
-	$saved = get_option( IF_REVIEWS_OPTION_KEY, null );
+	$saved = get_option( WHOLEFEED_OPTION_KEY, null );
 
 	// Store the defaults once, autoloaded, so sites that never saved the
 	// settings do not pay an extra database query on every page view.
 	if ( null === $saved ) {
-		add_option( IF_REVIEWS_OPTION_KEY, if_reviews_default_options() );
+		if ( ! wholefeed_legacy_pending() ) {
+			add_option( WHOLEFEED_OPTION_KEY, wholefeed_default_options() );
+		}
 		$saved = array();
 	}
 
@@ -113,7 +115,7 @@ function if_reviews_get_options() {
 		$saved = array();
 	}
 
-	return wp_parse_args( $saved, if_reviews_default_options() );
+	return wp_parse_args( $saved, wholefeed_default_options() );
 }
 
 /**
@@ -121,12 +123,12 @@ function if_reviews_get_options() {
  *
  * @return array<string, string> slug => label
  */
-function if_reviews_get_layouts() {
+function wholefeed_get_layouts() {
 
 	return array(
-		'grid'     => __( 'Grid', 'if-reviews' ),
-		'list'     => __( 'List', 'if-reviews' ),
-		'carousel' => __( 'Carousel', 'if-reviews' ),
+		'grid'     => __( 'Grid', 'wholefeed-customer-reviews' ),
+		'list'     => __( 'List', 'wholefeed-customer-reviews' ),
+		'carousel' => __( 'Carousel', 'wholefeed-customer-reviews' ),
 	);
 }
 
@@ -135,13 +137,13 @@ function if_reviews_get_layouts() {
  *
  * @return array<string, string> slug => label
  */
-function if_reviews_get_orders() {
+function wholefeed_get_orders() {
 
 	return array(
-		'newest'  => __( 'Newest first', 'if-reviews' ),
-		'oldest'  => __( 'Oldest first', 'if-reviews' ),
-		'highest' => __( 'Highest rating first', 'if-reviews' ),
-		'random'  => __( 'Random', 'if-reviews' ),
+		'newest'  => __( 'Newest first', 'wholefeed-customer-reviews' ),
+		'oldest'  => __( 'Oldest first', 'wholefeed-customer-reviews' ),
+		'highest' => __( 'Highest rating first', 'wholefeed-customer-reviews' ),
+		'random'  => __( 'Random', 'wholefeed-customer-reviews' ),
 	);
 }
 
@@ -153,7 +155,7 @@ function if_reviews_get_orders() {
  * @param mixed $value Raw value.
  * @return int 1 or 0
  */
-function if_reviews_to_bool( $value ) {
+function wholefeed_to_bool( $value ) {
 
 	if ( is_bool( $value ) ) {
 		return $value ? 1 : 0;
@@ -170,9 +172,9 @@ function if_reviews_to_bool( $value ) {
  * @param mixed $input Raw submitted values.
  * @return array
  */
-function if_reviews_sanitize_options( $input ) {
+function wholefeed_sanitize_options( $input ) {
 
-	$defaults = if_reviews_default_options();
+	$defaults = wholefeed_default_options();
 	$output   = array();
 	$input    = is_array( $input ) ? $input : array();
 
@@ -193,14 +195,14 @@ function if_reviews_sanitize_options( $input ) {
 	}
 
 	$output['theme_dark_selector'] = isset( $input['theme_dark_selector'] )
-		? if_reviews_sanitize_selector( $input['theme_dark_selector'] )
+		? wholefeed_sanitize_selector( $input['theme_dark_selector'] )
 		: $defaults['theme_dark_selector'];
 
-	foreach ( if_reviews_style_choices() as $field => $choices ) {
+	foreach ( wholefeed_style_choices() as $field => $choices ) {
 		$output[ $field ] = ( isset( $input[ $field ] ) && array_key_exists( $input[ $field ], $choices ) ) ? $input[ $field ] : $defaults[ $field ];
 	}
 
-	$output['hover_lift'] = isset( $input['hover_lift'] ) ? if_reviews_to_bool( $input['hover_lift'] ) : 0;
+	$output['hover_lift'] = isset( $input['hover_lift'] ) ? wholefeed_to_bool( $input['hover_lift'] ) : 0;
 
 	$output['border_radius'] = isset( $input['border_radius'] )
 		? max( 0, min( 60, absint( $input['border_radius'] ) ) )
@@ -234,19 +236,19 @@ function if_reviews_sanitize_options( $input ) {
 	/* Display --------------------------------------------------- */
 
 	// Checkboxes are absent from $input when unchecked.
-	$output['show_header']       = isset( $input['show_header'] ) ? if_reviews_to_bool( $input['show_header'] ) : 0;
-	$output['show_source_icons'] = isset( $input['show_source_icons'] ) ? if_reviews_to_bool( $input['show_source_icons'] ) : 0;
-	$output['show_more']         = isset( $input['show_more'] ) ? if_reviews_to_bool( $input['show_more'] ) : 0;
+	$output['show_header']       = isset( $input['show_header'] ) ? wholefeed_to_bool( $input['show_header'] ) : 0;
+	$output['show_source_icons'] = isset( $input['show_source_icons'] ) ? wholefeed_to_bool( $input['show_source_icons'] ) : 0;
+	$output['show_more']         = isset( $input['show_more'] ) ? wholefeed_to_bool( $input['show_more'] ) : 0;
 
 	$output['header_title'] = isset( $input['header_title'] )
 		? sanitize_text_field( $input['header_title'] )
 		: '';
 
-	$output['layout'] = ( isset( $input['layout'] ) && array_key_exists( $input['layout'], if_reviews_get_layouts() ) )
+	$output['layout'] = ( isset( $input['layout'] ) && array_key_exists( $input['layout'], wholefeed_get_layouts() ) )
 		? $input['layout']
 		: $defaults['layout'];
 
-	$output['order'] = ( isset( $input['order'] ) && array_key_exists( $input['order'], if_reviews_get_orders() ) )
+	$output['order'] = ( isset( $input['order'] ) && array_key_exists( $input['order'], wholefeed_get_orders() ) )
 		? $input['order']
 		: $defaults['order'];
 
@@ -273,10 +275,10 @@ function if_reviews_sanitize_options( $input ) {
 		$output['excerpt_length'] = 0;
 	}
 
-	$output['show_review_links'] = isset( $input['show_review_links'] ) ? if_reviews_to_bool( $input['show_review_links'] ) : 0;
-	$output['show_date']         = isset( $input['show_date'] ) ? if_reviews_to_bool( $input['show_date'] ) : 0;
-	$output['show_source_badge'] = isset( $input['show_source_badge'] ) ? if_reviews_to_bool( $input['show_source_badge'] ) : 0;
-	$output['show_import_label'] = isset( $input['show_import_label'] ) ? if_reviews_to_bool( $input['show_import_label'] ) : 0;
+	$output['show_review_links'] = isset( $input['show_review_links'] ) ? wholefeed_to_bool( $input['show_review_links'] ) : 0;
+	$output['show_date']         = isset( $input['show_date'] ) ? wholefeed_to_bool( $input['show_date'] ) : 0;
+	$output['show_source_badge'] = isset( $input['show_source_badge'] ) ? wholefeed_to_bool( $input['show_source_badge'] ) : 0;
+	$output['show_import_label'] = isset( $input['show_import_label'] ) ? wholefeed_to_bool( $input['show_import_label'] ) : 0;
 
 	$output['carousel_autoplay'] = isset( $input['carousel_autoplay'] )
 		? max( 0, min( 60, absint( $input['carousel_autoplay'] ) ) )
@@ -284,15 +286,15 @@ function if_reviews_sanitize_options( $input ) {
 
 	/* "Leave us a review" buttons -------------------------------- */
 
-	$output['cta_enabled'] = isset( $input['cta_enabled'] ) ? if_reviews_to_bool( $input['cta_enabled'] ) : 0;
-	$output['cta_new_tab'] = isset( $input['cta_new_tab'] ) ? if_reviews_to_bool( $input['cta_new_tab'] ) : 0;
+	$output['cta_enabled'] = isset( $input['cta_enabled'] ) ? wholefeed_to_bool( $input['cta_enabled'] ) : 0;
+	$output['cta_new_tab'] = isset( $input['cta_new_tab'] ) ? wholefeed_to_bool( $input['cta_new_tab'] ) : 0;
 	$output['cta_heading'] = isset( $input['cta_heading'] ) ? sanitize_text_field( $input['cta_heading'] ) : '';
 
 	$links = array();
 
 	if ( ! empty( $input['cta_links'] ) && is_array( $input['cta_links'] ) ) {
 
-		$sources = if_reviews_get_sources();
+		$sources = wholefeed_get_sources();
 
 		foreach ( $input['cta_links'] as $key => $row ) {
 
@@ -302,7 +304,7 @@ function if_reviews_sanitize_options( $input ) {
 				continue;
 			}
 
-			$url  = if_reviews_sanitize_url( isset( $row['url'] ) ? $row['url'] : '' );
+			$url  = wholefeed_sanitize_url( isset( $row['url'] ) ? $row['url'] : '' );
 			$text = sanitize_text_field( isset( $row['text'] ) ? $row['text'] : '' );
 
 			if ( '' === $url && '' === $text ) {
@@ -320,7 +322,7 @@ function if_reviews_sanitize_options( $input ) {
 
 	/* Data ------------------------------------------------------ */
 
-	$output['delete_on_uninstall'] = isset( $input['delete_on_uninstall'] ) ? if_reviews_to_bool( $input['delete_on_uninstall'] ) : 0;
+	$output['delete_on_uninstall'] = isset( $input['delete_on_uninstall'] ) ? wholefeed_to_bool( $input['delete_on_uninstall'] ) : 0;
 
 	return $output;
 }
@@ -333,7 +335,7 @@ function if_reviews_sanitize_options( $input ) {
  * @param float  $percent 0..1 amount to darken.
  * @return string Hex colour with '#'.
  */
-function if_reviews_darken_hex( $hex, $percent ) {
+function wholefeed_darken_hex( $hex, $percent ) {
 
 	$hex = ltrim( (string) $hex, '#' );
 
@@ -370,7 +372,7 @@ function if_reviews_darken_hex( $hex, $percent ) {
  * @param string $hex Hex colour, with or without '#'.
  * @return string
  */
-function if_reviews_contrast_text( $hex ) {
+function wholefeed_contrast_text( $hex ) {
 
 	$hex = ltrim( (string) $hex, '#' );
 
@@ -399,7 +401,7 @@ function if_reviews_contrast_text( $hex ) {
  * @param string $name Reviewer name.
  * @return string
  */
-function if_reviews_get_initials( $name ) {
+function wholefeed_get_initials( $name ) {
 
 	$name = trim( (string) $name );
 
@@ -410,13 +412,13 @@ function if_reviews_get_initials( $name ) {
 	$words = preg_split( '/\s+/u', $name );
 
 	if ( count( $words ) === 1 ) {
-		return if_reviews_strtoupper( mb_substr( $words[0], 0, 2 ) );
+		return wholefeed_strtoupper( mb_substr( $words[0], 0, 2 ) );
 	}
 
 	$first = $words[0];
 	$last  = $words[ count( $words ) - 1 ];
 
-	return if_reviews_strtoupper( mb_substr( $first, 0, 1 ) . mb_substr( $last, 0, 1 ) );
+	return wholefeed_strtoupper( mb_substr( $first, 0, 1 ) . mb_substr( $last, 0, 1 ) );
 }
 
 /**
@@ -425,7 +427,7 @@ function if_reviews_get_initials( $name ) {
  * @param string $date Stored date string.
  * @return string
  */
-function if_reviews_format_date( $date ) {
+function wholefeed_format_date( $date ) {
 
 	$date = trim( (string) $date );
 
@@ -444,7 +446,7 @@ function if_reviews_format_date( $date ) {
 	 *
 	 * @param string $format Default 'F Y' (e.g. "August 2026").
 	 */
-	$format = apply_filters( 'if_reviews_date_format', 'F Y' );
+	$format = apply_filters( 'wholefeed_date_format', 'F Y' );
 
 	return wp_date( $format, $dt->getTimestamp(), wp_timezone() );
 }
@@ -456,10 +458,10 @@ function if_reviews_format_date( $date ) {
  * @param array|null $options Plugin options (loaded if omitted).
  * @return string[]
  */
-function if_reviews_get_avatar_colors( $options = null ) {
+function wholefeed_get_avatar_colors( $options = null ) {
 
 	if ( null === $options ) {
-		$options = if_reviews_get_options();
+		$options = wholefeed_get_options();
 	}
 
 	$colors = array();
@@ -484,7 +486,7 @@ function if_reviews_get_avatar_colors( $options = null ) {
  * @param int    $count Number of palette entries.
  * @return int 0-based index.
  */
-function if_reviews_avatar_index( $seed, $count ) {
+function wholefeed_avatar_index( $seed, $count ) {
 
 	$count = (int) $count;
 
@@ -492,7 +494,7 @@ function if_reviews_avatar_index( $seed, $count ) {
 		return 0;
 	}
 
-	$hash = crc32( if_reviews_strtolower( trim( (string) $seed ) ) );
+	$hash = crc32( wholefeed_strtolower( trim( (string) $seed ) ) );
 
 	// crc32() is signed on 32-bit PHP builds.
 	return (int) ( abs( $hash ) % $count );
@@ -512,16 +514,16 @@ function if_reviews_avatar_index( $seed, $count ) {
  * @param int     $window  How many preceding cards count as neighbours.
  * @return array<int, int> Review ID => palette index.
  */
-function if_reviews_assign_avatar_colors( $reviews, $options, $window = 1 ) {
+function wholefeed_assign_avatar_colors( $reviews, $options, $window = 1 ) {
 
-	$count    = count( if_reviews_get_avatar_colors( $options ) );
+	$count    = count( wholefeed_get_avatar_colors( $options ) );
 	$window   = max( 1, (int) $window );
 	$recent   = array();
 	$assigned = array();
 
 	foreach ( $reviews as $review ) {
 
-		$index = if_reviews_avatar_index( $review['name'], $count );
+		$index = wholefeed_avatar_index( $review['name'], $count );
 
 		if ( $count > 1 ) {
 			$tries = 0;
@@ -551,13 +553,13 @@ function if_reviews_assign_avatar_colors( $reviews, $options, $window = 1 ) {
  *
  * @return array<string, string> reason => label
  */
-function if_reviews_hide_reasons() {
+function wholefeed_hide_reasons() {
 	return array(
-		'spam'      => __( 'Spam or fake', 'if-reviews' ),
-		'abusive'   => __( 'Abusive or offensive', 'if-reviews' ),
-		'personal'  => __( 'Contains personal information', 'if-reviews' ),
-		'unrelated' => __( 'Not about this business', 'if-reviews' ),
-		'duplicate' => __( 'Duplicate', 'if-reviews' ),
+		'spam'      => __( 'Spam or fake', 'wholefeed-customer-reviews' ),
+		'abusive'   => __( 'Abusive or offensive', 'wholefeed-customer-reviews' ),
+		'personal'  => __( 'Contains personal information', 'wholefeed-customer-reviews' ),
+		'unrelated' => __( 'Not about this business', 'wholefeed-customer-reviews' ),
+		'duplicate' => __( 'Duplicate', 'wholefeed-customer-reviews' ),
 	);
 }
 
@@ -565,50 +567,50 @@ function if_reviews_hide_reasons() {
  * Reviews hidden before 3.0.0, when no reason was needed, keep this reason
  * until someone chooses a real one. It can't be chosen for new hiding.
  */
-define( 'IF_REVIEWS_REASON_NEEDED', 'reason_needed' );
+define( 'WHOLEFEED_REASON_NEEDED', 'reason_needed' );
 
 /**
- * Why a review is hidden: a key of if_reviews_hide_reasons(), the
+ * Why a review is hidden: a key of wholefeed_hide_reasons(), the
  * "reason needed" marker, or '' when the review is shown.
  *
  * @param int $post_id Review.
  * @return string
  */
-function if_reviews_hidden_reason( $post_id ) {
+function wholefeed_hidden_reason( $post_id ) {
 
-	$display = get_post_meta( $post_id, '_if_display_on_website', true );
+	$display = get_post_meta( $post_id, '_wholefeed_display_on_website', true );
 
 	// Reviews created before the setting existed are shown.
 	if ( '' === $display || '1' === $display ) {
 		return '';
 	}
 
-	$reason = (string) get_post_meta( $post_id, '_if_hidden_reason', true );
+	$reason = (string) get_post_meta( $post_id, '_wholefeed_hidden_reason', true );
 
-	return isset( if_reviews_hide_reasons()[ $reason ] ) ? $reason : IF_REVIEWS_REASON_NEEDED;
+	return isset( wholefeed_hide_reasons()[ $reason ] ) ? $reason : WHOLEFEED_REASON_NEEDED;
 }
 
 /**
  * Show a review, or hide it for one of the allowed reasons.
  *
  * @param int    $post_id Review.
- * @param string $reason  '' to show; a key of if_reviews_hide_reasons() to hide.
+ * @param string $reason  '' to show; a key of wholefeed_hide_reasons() to hide.
  * @return bool False (and nothing changed) for any other reason.
  */
-function if_reviews_set_visibility( $post_id, $reason ) {
+function wholefeed_set_visibility( $post_id, $reason ) {
 
 	if ( '' === $reason ) {
-		update_post_meta( $post_id, '_if_display_on_website', '1' );
-		delete_post_meta( $post_id, '_if_hidden_reason' );
+		update_post_meta( $post_id, '_wholefeed_display_on_website', '1' );
+		delete_post_meta( $post_id, '_wholefeed_hidden_reason' );
 		return true;
 	}
 
-	if ( ! isset( if_reviews_hide_reasons()[ $reason ] ) ) {
+	if ( ! isset( wholefeed_hide_reasons()[ $reason ] ) ) {
 		return false;
 	}
 
-	update_post_meta( $post_id, '_if_hidden_reason', $reason );
-	update_post_meta( $post_id, '_if_display_on_website', '0' );
+	update_post_meta( $post_id, '_wholefeed_hidden_reason', $reason );
+	update_post_meta( $post_id, '_wholefeed_display_on_website', '0' );
 	return true;
 }
 
@@ -618,14 +620,14 @@ function if_reviews_set_visibility( $post_id, $reason ) {
  * @param string $reason Reason key.
  * @return string
  */
-function if_reviews_hidden_reason_label( $reason ) {
-	$reasons = if_reviews_hide_reasons();
+function wholefeed_hidden_reason_label( $reason ) {
+	$reasons = wholefeed_hide_reasons();
 
 	if ( isset( $reasons[ $reason ] ) ) {
 		return $reasons[ $reason ];
 	}
 
-	return __( 'Reason needed', 'if-reviews' );
+	return __( 'Reason needed', 'wholefeed-customer-reviews' );
 }
 
 /**
@@ -636,7 +638,7 @@ function if_reviews_hidden_reason_label( $reason ) {
  * @param int    $length Characters to show initially (0 = never split).
  * @return array{0:string,1:string} [visible, remainder]; remainder '' when not split.
  */
-function if_reviews_split_text( $text, $length ) {
+function wholefeed_split_text( $text, $length ) {
 
 	$text   = (string) $text;
 	$length = (int) $length;
@@ -667,7 +669,7 @@ function if_reviews_split_text( $text, $length ) {
  * @param string $url Raw URL.
  * @return string Clean URL or ''.
  */
-function if_reviews_sanitize_url( $url ) {
+function wholefeed_sanitize_url( $url ) {
 
 	$url = esc_url_raw( trim( (string) $url ), array( 'http', 'https' ) );
 
@@ -681,11 +683,11 @@ function if_reviews_sanitize_url( $url ) {
  * @param string $relative_path Path relative to the plugin root.
  * @return string
  */
-function if_reviews_asset_version( $relative_path ) {
+function wholefeed_asset_version( $relative_path ) {
 
-	$path = IF_REVIEWS_PATH . ltrim( $relative_path, '/' );
+	$path = WHOLEFEED_PATH . ltrim( $relative_path, '/' );
 
-	return file_exists( $path ) ? (string) filemtime( $path ) : IF_REVIEWS_VERSION;
+	return file_exists( $path ) ? (string) filemtime( $path ) : WHOLEFEED_VERSION;
 }
 
 /* ------------------------------------------------------------------
@@ -701,7 +703,7 @@ function if_reviews_asset_version( $relative_path ) {
  * @param string $value Text.
  * @return string
  */
-function if_reviews_strtoupper( $value ) {
+function wholefeed_strtoupper( $value ) {
 	return function_exists( 'mb_strtoupper' ) ? mb_strtoupper( (string) $value, 'UTF-8' ) : strtoupper( (string) $value );
 }
 
@@ -711,7 +713,7 @@ function if_reviews_strtoupper( $value ) {
  * @param string $value Text.
  * @return string
  */
-function if_reviews_strtolower( $value ) {
+function wholefeed_strtolower( $value ) {
 	return function_exists( 'mb_strtolower' ) ? mb_strtolower( (string) $value, 'UTF-8' ) : strtolower( (string) $value );
 }
 
@@ -722,7 +724,7 @@ function if_reviews_strtolower( $value ) {
  * @param string $needle   Text to find.
  * @return bool
  */
-function if_reviews_str_contains( $haystack, $needle ) {
+function wholefeed_str_contains( $haystack, $needle ) {
 	return false !== strpos( (string) $haystack, (string) $needle );
 }
 
@@ -734,7 +736,7 @@ function if_reviews_str_contains( $haystack, $needle ) {
  * Prepare for a request that writes many reviews: defer category counts,
  * and allow more time and memory where the host permits it.
  */
-function if_reviews_begin_bulk() {
+function wholefeed_begin_bulk() {
 	wp_defer_term_counting( true );
 	wp_raise_memory_limit( 'admin' );
 	if ( function_exists( 'set_time_limit' ) ) {
@@ -745,7 +747,7 @@ function if_reviews_begin_bulk() {
 /**
  * Finish bulk work: recount categories once.
  */
-function if_reviews_end_bulk() {
+function wholefeed_end_bulk() {
 	wp_defer_term_counting( false );
 }
 
@@ -758,51 +760,51 @@ function if_reviews_end_bulk() {
  *
  * @return array<string, array<string, string>> setting => [ value => label ]
  */
-function if_reviews_style_choices() {
+function wholefeed_style_choices() {
 	return array(
 		'color_scheme' => array(
-			'theme' => __( 'Match my theme (recommended)', 'if-reviews' ),
-			'light' => __( 'Light', 'if-reviews' ),
-			'dark'  => __( 'Dark', 'if-reviews' ),
-			'auto'  => __( "Light or dark, following the visitor's device", 'if-reviews' ),
+			'theme' => __( 'Match my theme (recommended)', 'wholefeed-customer-reviews' ),
+			'light' => __( 'Light', 'wholefeed-customer-reviews' ),
+			'dark'  => __( 'Dark', 'wholefeed-customer-reviews' ),
+			'auto'  => __( "Light or dark, following the visitor's device", 'wholefeed-customer-reviews' ),
 		),
 		'card_style'   => array(
-			'shadow'   => __( 'Soft shadow', 'if-reviews' ),
-			'outlined' => __( 'Outlined', 'if-reviews' ),
-			'flat'     => __( 'Flat (no border or shadow)', 'if-reviews' ),
-			'minimal'  => __( 'Minimal (dividers, no cards)', 'if-reviews' ),
+			'shadow'   => __( 'Soft shadow', 'wholefeed-customer-reviews' ),
+			'outlined' => __( 'Outlined', 'wholefeed-customer-reviews' ),
+			'flat'     => __( 'Flat (no border or shadow)', 'wholefeed-customer-reviews' ),
+			'minimal'  => __( 'Minimal (dividers, no cards)', 'wholefeed-customer-reviews' ),
 		),
 		'density'      => array(
-			'compact'     => __( 'Compact', 'if-reviews' ),
-			'comfortable' => __( 'Comfortable', 'if-reviews' ),
-			'spacious'    => __( 'Spacious', 'if-reviews' ),
+			'compact'     => __( 'Compact', 'wholefeed-customer-reviews' ),
+			'comfortable' => __( 'Comfortable', 'wholefeed-customer-reviews' ),
+			'spacious'    => __( 'Spacious', 'wholefeed-customer-reviews' ),
 		),
 		'text_size'    => array(
-			'small'   => __( 'Small', 'if-reviews' ),
-			'default' => __( 'Default', 'if-reviews' ),
-			'large'   => __( 'Large', 'if-reviews' ),
+			'small'   => __( 'Small', 'wholefeed-customer-reviews' ),
+			'default' => __( 'Default', 'wholefeed-customer-reviews' ),
+			'large'   => __( 'Large', 'wholefeed-customer-reviews' ),
 		),
 		'summary_position' => array(
-			'top'    => __( 'Above the reviews', 'if-reviews' ),
-			'bottom' => __( 'Below the reviews', 'if-reviews' ),
-			'left'   => __( 'Left of the reviews', 'if-reviews' ),
-			'right'  => __( 'Right of the reviews', 'if-reviews' ),
+			'top'    => __( 'Above the reviews', 'wholefeed-customer-reviews' ),
+			'bottom' => __( 'Below the reviews', 'wholefeed-customer-reviews' ),
+			'left'   => __( 'Left of the reviews', 'wholefeed-customer-reviews' ),
+			'right'  => __( 'Right of the reviews', 'wholefeed-customer-reviews' ),
 		),
 		'summary_align'    => array(
-			'start'  => __( 'Left', 'if-reviews' ),
-			'center' => __( 'Centre', 'if-reviews' ),
-			'end'    => __( 'Right', 'if-reviews' ),
+			'start'  => __( 'Left', 'wholefeed-customer-reviews' ),
+			'center' => __( 'Centre', 'wholefeed-customer-reviews' ),
+			'end'    => __( 'Right', 'wholefeed-customer-reviews' ),
 		),
 		'card_align'       => array(
-			'start'  => __( 'Left', 'if-reviews' ),
-			'center' => __( 'Centre', 'if-reviews' ),
-			'end'    => __( 'Right', 'if-reviews' ),
+			'start'  => __( 'Left', 'wholefeed-customer-reviews' ),
+			'center' => __( 'Centre', 'wholefeed-customer-reviews' ),
+			'end'    => __( 'Right', 'wholefeed-customer-reviews' ),
 		),
 		'avatar_shape'     => array(
-			'circle'  => __( 'Circle', 'if-reviews' ),
-			'rounded' => __( 'Rounded square', 'if-reviews' ),
-			'square'  => __( 'Square', 'if-reviews' ),
-			'none'    => __( 'No avatar', 'if-reviews' ),
+			'circle'  => __( 'Circle', 'wholefeed-customer-reviews' ),
+			'rounded' => __( 'Rounded square', 'wholefeed-customer-reviews' ),
+			'square'  => __( 'Square', 'wholefeed-customer-reviews' ),
+			'none'    => __( 'No avatar', 'wholefeed-customer-reviews' ),
 		),
 	);
 }
@@ -813,16 +815,16 @@ function if_reviews_style_choices() {
  *
  * @param array  $options   Plugin options.
  * @param array  $overrides Per-widget values; '' = use the setting.
- * @param string $field     Key from if_reviews_style_choices().
+ * @param string $field     Key from wholefeed_style_choices().
  * @return string
  */
-function if_reviews_style_value( $options, $overrides, $field ) {
+function wholefeed_style_value( $options, $overrides, $field ) {
 
-	$choices = if_reviews_style_choices();
+	$choices = wholefeed_style_choices();
 	$value   = isset( $overrides[ $field ] ) && '' !== $overrides[ $field ] ? $overrides[ $field ] : $options[ $field ];
 
 	if ( ! array_key_exists( $value, $choices[ $field ] ) ) {
-		$value = array_key_exists( $options[ $field ], $choices[ $field ] ) ? $options[ $field ] : if_reviews_default_options()[ $field ];
+		$value = array_key_exists( $options[ $field ], $choices[ $field ] ) ? $options[ $field ] : wholefeed_default_options()[ $field ];
 	}
 
 	return $value;
@@ -836,7 +838,7 @@ function if_reviews_style_value( $options, $overrides, $field ) {
  * @param string $value Raw selectors, comma-separated.
  * @return string
  */
-function if_reviews_sanitize_selector( $value ) {
+function wholefeed_sanitize_selector( $value ) {
 
 	$value = preg_replace( '/[^A-Za-z0-9_\-\.\#\[\]=\"\'\*\^\$\|~:,() ]/', '', (string) $value );
 
@@ -851,7 +853,7 @@ function if_reviews_sanitize_selector( $value ) {
  * @param array $overrides Any of color_scheme, card_style, density; '' = use the setting.
  * @return string[]
  */
-function if_reviews_style_classes( $options, $overrides = array() ) {
+function wholefeed_style_classes( $options, $overrides = array() ) {
 
 	$classes = array();
 	$prefix  = array(
@@ -866,7 +868,7 @@ function if_reviews_style_classes( $options, $overrides = array() ) {
 	);
 
 	foreach ( $prefix as $field => $info ) {
-		$value = if_reviews_style_value( $options, $overrides, $field );
+		$value = wholefeed_style_value( $options, $overrides, $field );
 
 		// The defaults need no class: the base stylesheet is the default look.
 		if ( $value !== $info[1] ) {
@@ -888,7 +890,7 @@ function if_reviews_style_classes( $options, $overrides = array() ) {
  * @param string $b Hex colour.
  * @return float
  */
-function if_reviews_contrast_ratio( $a, $b ) {
+function wholefeed_contrast_ratio( $a, $b ) {
 
 	$luminance = function ( $hex ) {
 		$hex = ltrim( (string) $hex, '#' );
@@ -919,31 +921,31 @@ function if_reviews_contrast_ratio( $a, $b ) {
  * existed keep the look they had: their settings get "light" if they have
  * no colour scheme saved yet.
  */
-function if_reviews_upgrade() {
+function wholefeed_upgrade() {
 
-	if ( IF_REVIEWS_VERSION === get_option( 'if_reviews_version' ) ) {
+	if ( wholefeed_legacy_pending() || WHOLEFEED_VERSION === get_option( 'wholefeed_version' ) ) {
 		return;
 	}
 
-	$saved = get_option( IF_REVIEWS_OPTION_KEY, null );
+	$saved = get_option( WHOLEFEED_OPTION_KEY, null );
 
 	// 3.0.0: hiding needs a reason, and the automatic rating filter is gone.
-	if_reviews_mark_reasonless_hidden();
+	wholefeed_mark_reasonless_hidden();
 	if ( is_array( $saved ) && ! empty( $saved['min_rating'] ) ) {
-		update_option( 'if_reviews_rating_filter_removed', (int) $saved['min_rating'], false );
+		update_option( 'wholefeed_rating_filter_removed', (int) $saved['min_rating'], false );
 		unset( $saved['min_rating'] );
-		update_option( IF_REVIEWS_OPTION_KEY, $saved );
+		update_option( WHOLEFEED_OPTION_KEY, $saved );
 	}
 
 	if ( is_array( $saved ) && ! isset( $saved['color_scheme'] ) ) {
 		$saved['color_scheme'] = 'light';
-		update_option( IF_REVIEWS_OPTION_KEY, $saved );
-	} elseif ( null === $saved && get_posts( array( 'post_type' => 'if_review', 'post_status' => 'any', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => true ) ) ) {
+		update_option( WHOLEFEED_OPTION_KEY, $saved );
+	} elseif ( null === $saved && get_posts( array( 'post_type' => 'wholefeed_review', 'post_status' => 'any', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => true ) ) ) {
 		// Never saved the settings, but has reviews: an existing site on the defaults.
-		add_option( IF_REVIEWS_OPTION_KEY, array_merge( if_reviews_default_options(), array( 'color_scheme' => 'light' ) ) );
+		add_option( WHOLEFEED_OPTION_KEY, array_merge( wholefeed_default_options(), array( 'color_scheme' => 'light' ) ) );
 	}
 }
-add_action( 'init', 'if_reviews_upgrade', 4 );
+add_action( 'init', 'wholefeed_upgrade', 4 );
 
 /**
  * Give reviews hidden without a reason the "reason needed" marker, so the
@@ -951,18 +953,18 @@ add_action( 'init', 'if_reviews_upgrade', 4 );
  *
  * @return int Number marked.
  */
-function if_reviews_mark_reasonless_hidden() {
+function wholefeed_mark_reasonless_hidden() {
 
 	$ids = get_posts(
 		array(
-			'post_type'      => 'if_review',
+			'post_type'      => 'wholefeed_review',
 			'post_status'    => 'any',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
 			'no_found_rows'  => true,
 			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- runs once per version update.
 				array(
-					'key'   => '_if_display_on_website',
+					'key'   => '_wholefeed_display_on_website',
 					'value' => '0',
 				),
 			),
@@ -971,9 +973,9 @@ function if_reviews_mark_reasonless_hidden() {
 
 	$marked = 0;
 	foreach ( $ids as $id ) {
-		$reason = (string) get_post_meta( $id, '_if_hidden_reason', true );
-		if ( ! isset( if_reviews_hide_reasons()[ $reason ] ) && IF_REVIEWS_REASON_NEEDED !== $reason ) {
-			update_post_meta( $id, '_if_hidden_reason', IF_REVIEWS_REASON_NEEDED );
+		$reason = (string) get_post_meta( $id, '_wholefeed_hidden_reason', true );
+		if ( ! isset( wholefeed_hide_reasons()[ $reason ] ) && WHOLEFEED_REASON_NEEDED !== $reason ) {
+			update_post_meta( $id, '_wholefeed_hidden_reason', WHOLEFEED_REASON_NEEDED );
 			$marked++;
 		}
 	}
@@ -987,7 +989,7 @@ function if_reviews_mark_reasonless_hidden() {
  *
  * @return string[]
  */
-function if_reviews_theme_palette() {
+function wholefeed_theme_palette() {
 
 	if ( ! function_exists( 'wp_get_global_settings' ) ) {
 		return array();
@@ -1008,64 +1010,14 @@ function if_reviews_theme_palette() {
 }
 
 /**
- * Small script for the plugin's admin screens:
- *  - forms with class "if-reviews-once" (sync, apply, CSV import) send
- *    once: a second click while the page is still loading is ignored, so
- *    a slow action can't run twice;
- *  - forms with class "if-reviews-confirm" ask their data-confirm question
- *    first (instead of an inline onsubmit handler).
+ * Script for the plugin's own admin screens (assets/js/admin-forms.js):
+ * forms that send once, and forms that ask before sending.
+ *
+ * @param string $hook Current admin page hook.
  */
-function if_reviews_print_form_guard() {
-
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the screen.
-	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-
-	if ( 0 !== strpos( $page, 'if-reviews' ) ) {
-		return;
+function wholefeed_admin_forms_script( $hook ) {
+	if ( in_array( $hook, array( 'wholefeed_review_page_wholefeed-google', 'wholefeed_review_page_wholefeed-import-export' ), true ) ) {
+		wp_enqueue_script( 'wholefeed-admin-forms', WHOLEFEED_URL . 'assets/js/admin-forms.js', array(), wholefeed_asset_version( 'assets/js/admin-forms.js' ), true );
 	}
-	?>
-	<script>
-	( function () {
-		document.addEventListener( 'submit', function ( event ) {
-			var form = event.target;
-			if ( form.classList.contains( 'if-reviews-confirm' ) && ! window.confirm( form.getAttribute( 'data-confirm' ) ) ) {
-				event.preventDefault();
-				return;
-			}
-			if ( ! form.classList.contains( 'if-reviews-once' ) ) {
-				return;
-			}
-			if ( form.getAttribute( 'data-busy' ) ) {
-				event.preventDefault();
-				return;
-			}
-			// Another handler (validation) may have stopped this submit.
-			window.setTimeout( function () {
-				if ( event.defaultPrevented ) {
-					return;
-				}
-				form.setAttribute( 'data-busy', '1' );
-				Array.prototype.forEach.call( form.querySelectorAll( '[type="submit"]' ), function ( button ) {
-					// Not the disabled attribute: the clicked button's value must still be sent.
-					button.classList.add( 'disabled' );
-					button.setAttribute( 'aria-disabled', 'true' );
-				} );
-			} );
-		} );
-		// Coming back to the page from the browser's history: ready again.
-		window.addEventListener( 'pageshow', function ( event ) {
-			if ( event.persisted ) {
-				Array.prototype.forEach.call( document.querySelectorAll( 'form[data-busy]' ), function ( form ) {
-					form.removeAttribute( 'data-busy' );
-					Array.prototype.forEach.call( form.querySelectorAll( '[type="submit"]' ), function ( button ) {
-						button.classList.remove( 'disabled' );
-						button.removeAttribute( 'aria-disabled' );
-					} );
-				} );
-			}
-		} );
-	} )();
-	</script>
-	<?php
 }
-add_action( 'admin_footer', 'if_reviews_print_form_guard' );
+add_action( 'admin_enqueue_scripts', 'wholefeed_admin_forms_script' );

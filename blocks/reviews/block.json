@@ -1,14 +1,14 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "if-reviews/reviews",
-	"version": "3.0.1",
+	"name": "wholefeed/reviews",
+	"version": "4.0.0",
 	"title": "Reviews",
 	"category": "widgets",
 	"icon": "star-filled",
 	"description": "Your customer reviews as a grid, list or carousel, with an honest summary header. Settings left at \"Default\" follow Reviews → Display Settings.",
 	"keywords": [ "reviews", "testimonials", "rating", "stars" ],
-	"textdomain": "if-reviews",
+	"textdomain": "wholefeed-customer-reviews",
 	"attributes": {
 		"layout": { "type": "string", "default": "" },
 		"columns": { "type": "number", "default": 0 },
@@ -35,5 +35,5 @@
 		"html": false
 	},
 	"editorScript": "file:./block.js",
-	"editorStyle": "if-reviews-style"
+	"editorStyle": "wholefeed-style"
 }

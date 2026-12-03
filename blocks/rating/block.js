@@ -15,7 +15,7 @@
 	var Disabled = wp.components.Disabled;
 	var ServerSideRender = wp.serverSideRender;
 
-	wp.blocks.registerBlockType('if-reviews/rating', {
+	var settings = {
 		edit: function (props) {
 			var a = props.attributes;
 			var set = props.setAttributes;
@@ -29,27 +29,27 @@
 					null,
 					el(
 						PanelBody,
-						{ title: __('Badge', 'if-reviews'), initialOpen: true },
+						{ title: __('Badge', 'wholefeed-customer-reviews'), initialOpen: true },
 						el(ToggleControl, {
-							label: __('Show stars', 'if-reviews'),
+							label: __('Show stars', 'wholefeed-customer-reviews'),
 							checked: !!a.showStars,
 							onChange: function (value) { set({ showStars: !!value }); }
 						}),
 						el(ToggleControl, {
-							label: __('Show review count', 'if-reviews'),
+							label: __('Show review count', 'wholefeed-customer-reviews'),
 							checked: !!a.showCount,
 							onChange: function (value) { set({ showCount: !!value }); }
 						}),
 						el(TextControl, {
-							label: __('Only these sources', 'if-reviews'),
+							label: __('Only these sources', 'wholefeed-customer-reviews'),
 							value: a.source,
-							help: __('Comma-separated source keys, e.g. google (listed at the bottom of Display Settings). Blank for all.', 'if-reviews'),
+							help: __('Comma-separated source keys, e.g. google (listed at the bottom of Display Settings). Blank for all.', 'wholefeed-customer-reviews'),
 							onChange: function (value) { set({ source: value }); }
 						}),
 						el(TextControl, {
-							label: __('Only these categories', 'if-reviews'),
+							label: __('Only these categories', 'wholefeed-customer-reviews'),
 							value: a.category,
-							help: __('Comma-separated category slugs, e.g. mortgages (see Reviews → Categories). Blank for all.', 'if-reviews'),
+							help: __('Comma-separated category slugs, e.g. mortgages (see Reviews → Categories). Blank for all.', 'wholefeed-customer-reviews'),
 							onChange: function (value) { set({ category: value }); }
 						})
 					)
@@ -60,7 +60,7 @@
 					el(
 						Disabled,
 						null,
-						el(ServerSideRender, { block: 'if-reviews/rating', attributes: a })
+						el(ServerSideRender, { block: 'wholefeed/rating', attributes: a })
 					)
 				)
 			);
@@ -69,5 +69,12 @@
 		save: function () {
 			return null;
 		}
-	});
+	};
+
+	wp.blocks.registerBlockType('wholefeed/rating', settings);
+
+	// Blocks added before 4.0.0 carry the earlier name.
+	if (window.wholefeedLegacy) {
+		wp.blocks.registerBlockType('if-reviews/rating', settings);
+	}
 })(window.wp);

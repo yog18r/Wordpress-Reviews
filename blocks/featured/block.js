@@ -17,7 +17,7 @@
 	var ServerSideRender = wp.serverSideRender;
 	var useState = wp.element.useState;
 	var useEffect = wp.element.useEffect;
-	var DEFAULT_LABEL = __('Default (from Display Settings)', 'if-reviews');
+	var DEFAULT_LABEL = __('Default (from Display Settings)', 'wholefeed-customer-reviews');
 
 	// Loaded once per editor session and shared by every Featured Review block.
 	var cache = null;
@@ -28,7 +28,7 @@
 			return Promise.resolve(cache);
 		}
 		if (!pending) {
-			pending = wp.apiFetch({ path: '/if-reviews/v1/picker' }).then(function (list) {
+			pending = wp.apiFetch({ path: '/wholefeed/v1/picker' }).then(function (list) {
 				cache = (list || []).map(function (item) {
 					return { label: item.label, value: String(item.value) };
 				});
@@ -61,27 +61,27 @@
 		return options;
 	}
 
-	wp.blocks.registerBlockType('if-reviews/featured', {
+	var settings = {
 		edit: function (props) {
 			var a = props.attributes;
 			var set = props.setAttributes;
 			var blockProps = useBlockProps();
 			var options = useReviewOptions();
 			var help = options
-				? __('Type to search. Hidden reviews are listed but will not be shown on the site.', 'if-reviews')
-				: __('Loading reviews…', 'if-reviews');
+				? __('Type to search. Hidden reviews are listed but will not be shown on the site.', 'wholefeed-customer-reviews')
+				: __('Loading reviews…', 'wholefeed-customer-reviews');
 			var picker = ComboboxControl
 				? el(ComboboxControl, {
-					label: __('Review to feature', 'if-reviews'),
+					label: __('Review to feature', 'wholefeed-customer-reviews'),
 					value: a.reviewId ? String(a.reviewId) : null,
 					options: options || [],
 					help: help,
 					onChange: function (value) { set({ reviewId: parseInt(value, 10) || 0 }); }
 				})
 				: el(SelectControl, {
-					label: __('Review to feature', 'if-reviews'),
+					label: __('Review to feature', 'wholefeed-customer-reviews'),
 					value: String(a.reviewId || 0),
-					options: [{ label: __('Choose a review…', 'if-reviews'), value: '0' }].concat(options || []),
+					options: [{ label: __('Choose a review…', 'wholefeed-customer-reviews'), value: '0' }].concat(options || []),
 					help: help,
 					onChange: function (value) { set({ reviewId: parseInt(value, 10) || 0 }); }
 				});
@@ -94,55 +94,55 @@
 					null,
 					el(
 						PanelBody,
-						{ title: __('Review', 'if-reviews'), initialOpen: true },
+						{ title: __('Review', 'wholefeed-customer-reviews'), initialOpen: true },
 						picker
 					),
 					el(
 						PanelBody,
-						{ title: __('Style', 'if-reviews'), initialOpen: false },
+						{ title: __('Style', 'wholefeed-customer-reviews'), initialOpen: false },
 						el(SelectControl, {
-							label: __('Colour scheme', 'if-reviews'),
+							label: __('Colour scheme', 'wholefeed-customer-reviews'),
 							value: a.scheme,
 							options: [
 								{ label: DEFAULT_LABEL, value: '' },
-								{ label: __('Match my theme', 'if-reviews'), value: 'theme' },
-								{ label: __('Light', 'if-reviews'), value: 'light' },
-								{ label: __('Dark', 'if-reviews'), value: 'dark' },
-								{ label: __("Follow the visitor's device", 'if-reviews'), value: 'auto' }
+								{ label: __('Match my theme', 'wholefeed-customer-reviews'), value: 'theme' },
+								{ label: __('Light', 'wholefeed-customer-reviews'), value: 'light' },
+								{ label: __('Dark', 'wholefeed-customer-reviews'), value: 'dark' },
+								{ label: __("Follow the visitor's device", 'wholefeed-customer-reviews'), value: 'auto' }
 							],
 							onChange: function (value) { set({ scheme: value }); }
 						}),
 						el(SelectControl, {
-							label: __('Card style', 'if-reviews'),
+							label: __('Card style', 'wholefeed-customer-reviews'),
 							value: a.cardStyle,
 							options: [
 								{ label: DEFAULT_LABEL, value: '' },
-								{ label: __('Soft shadow', 'if-reviews'), value: 'shadow' },
-								{ label: __('Outlined', 'if-reviews'), value: 'outlined' },
-								{ label: __('Flat', 'if-reviews'), value: 'flat' },
-								{ label: __('Minimal (no card)', 'if-reviews'), value: 'minimal' }
+								{ label: __('Soft shadow', 'wholefeed-customer-reviews'), value: 'shadow' },
+								{ label: __('Outlined', 'wholefeed-customer-reviews'), value: 'outlined' },
+								{ label: __('Flat', 'wholefeed-customer-reviews'), value: 'flat' },
+								{ label: __('Minimal (no card)', 'wholefeed-customer-reviews'), value: 'minimal' }
 							],
 							onChange: function (value) { set({ cardStyle: value }); }
 						}),
 						el(SelectControl, {
-							label: __('Spacing', 'if-reviews'),
+							label: __('Spacing', 'wholefeed-customer-reviews'),
 							value: a.density,
 							options: [
 								{ label: DEFAULT_LABEL, value: '' },
-								{ label: __('Compact', 'if-reviews'), value: 'compact' },
-								{ label: __('Comfortable', 'if-reviews'), value: 'comfortable' },
-								{ label: __('Spacious', 'if-reviews'), value: 'spacious' }
+								{ label: __('Compact', 'wholefeed-customer-reviews'), value: 'compact' },
+								{ label: __('Comfortable', 'wholefeed-customer-reviews'), value: 'comfortable' },
+								{ label: __('Spacious', 'wholefeed-customer-reviews'), value: 'spacious' }
 							],
 							onChange: function (value) { set({ density: value }); }
 						}),
 						el(SelectControl, {
-							label: __('Review alignment', 'if-reviews'),
+							label: __('Review alignment', 'wholefeed-customer-reviews'),
 							value: a.cardAlign,
 							options: [
 								{ label: DEFAULT_LABEL, value: '' },
-								{ label: __('Left', 'if-reviews'), value: 'start' },
-								{ label: __('Centre', 'if-reviews'), value: 'center' },
-								{ label: __('Right', 'if-reviews'), value: 'end' }
+								{ label: __('Left', 'wholefeed-customer-reviews'), value: 'start' },
+								{ label: __('Centre', 'wholefeed-customer-reviews'), value: 'center' },
+								{ label: __('Right', 'wholefeed-customer-reviews'), value: 'end' }
 							],
 							onChange: function (value) { set({ cardAlign: value }); }
 						})
@@ -154,7 +154,7 @@
 					el(
 						Disabled,
 						null,
-						el(ServerSideRender, { block: 'if-reviews/featured', attributes: a })
+						el(ServerSideRender, { block: 'wholefeed/featured', attributes: a })
 					)
 				)
 			);
@@ -163,5 +163,12 @@
 		save: function () {
 			return null;
 		}
-	});
+	};
+
+	wp.blocks.registerBlockType('wholefeed/featured', settings);
+
+	// Blocks added before 4.0.0 carry the earlier name.
+	if (window.wholefeedLegacy) {
+		wp.blocks.registerBlockType('if-reviews/featured', settings);
+	}
 })(window.wp);

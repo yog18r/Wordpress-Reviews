@@ -4,7 +4,7 @@
  * the "editorScript" entry in block.json. No build step is involved: the
  * script uses the global wp.* packages directly.
  *
- * @package IF_Reviews
+ * @package Wholefeed
  */
 
 return array(
@@ -16,5 +16,5 @@ return array(
 		'wp-components',
 		'wp-server-side-render',
 	),
-	'version'      => '3.0.1',
+	'version'      => '4.0.0',
 );

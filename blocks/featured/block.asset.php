@@ -2,7 +2,7 @@
 /**
  * Dependencies for the Featured Review block's editor script.
  *
- * @package IF_Reviews
+ * @package Wholefeed
  */
 
 return array(
@@ -15,5 +15,5 @@ return array(
 		'wp-server-side-render',
 		'wp-api-fetch',
 	),
-	'version'      => '3.0.1',
+	'version'      => '4.0.0',
 );

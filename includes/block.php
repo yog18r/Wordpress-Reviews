@@ -4,11 +4,11 @@
  * live server-rendered preview and the front end reuses the shortcode
  * renderers, so both always match.
  *
- *  - if-reviews/reviews  : the widget ([if_reviews])
- *  - if-reviews/featured : one review as a quote ([if_review])
- *  - if-reviews/rating   : the inline badge ([if_reviews_rating])
+ *  - wholefeed/reviews  : the widget ([wholefeed_reviews])
+ *  - wholefeed/featured : one review as a quote ([wholefeed_review])
+ *  - wholefeed/rating   : the inline badge ([wholefeed_rating])
  *
- * @package IF_Reviews
+ * @package Wholefeed
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,25 +18,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Register the blocks from their block.json files.
  */
-function if_reviews_register_block() {
+function wholefeed_register_block() {
 
 	if ( ! function_exists( 'register_block_type' ) ) {
 		return;
 	}
 
-	register_block_type( IF_REVIEWS_PATH . 'blocks/reviews', array( 'render_callback' => 'if_reviews_render_block' ) );
-	register_block_type( IF_REVIEWS_PATH . 'blocks/featured', array( 'render_callback' => 'if_reviews_render_featured_block' ) );
-	register_block_type( IF_REVIEWS_PATH . 'blocks/rating', array( 'render_callback' => 'if_reviews_render_rating_block' ) );
+	register_block_type( WHOLEFEED_PATH . 'blocks/reviews', array( 'render_callback' => 'wholefeed_render_block' ) );
+	register_block_type( WHOLEFEED_PATH . 'blocks/featured', array( 'render_callback' => 'wholefeed_render_featured_block' ) );
+	register_block_type( WHOLEFEED_PATH . 'blocks/rating', array( 'render_callback' => 'wholefeed_render_rating_block' ) );
 }
-// After if_reviews_register_assets() (init, 5) so the style handle exists.
-add_action( 'init', 'if_reviews_register_block', 20 );
+// After wholefeed_register_assets() (init, 5) so the style handle exists.
+add_action( 'init', 'wholefeed_register_block', 20 );
 
 /**
  * Whether this render is the editor's preview request.
  *
  * @return bool
  */
-function if_reviews_is_editor_preview() {
+function wholefeed_is_editor_preview() {
 	return defined( 'REST_REQUEST' ) && REST_REQUEST;
 }
 
@@ -46,7 +46,7 @@ function if_reviews_is_editor_preview() {
  * @param string $message Plain text.
  * @return string
  */
-function if_reviews_editor_notice( $message ) {
+function wholefeed_editor_notice( $message ) {
 	return '<p class="if-reviews-empty">' . esc_html( $message ) . '</p>';
 }
 
@@ -54,12 +54,12 @@ function if_reviews_editor_notice( $message ) {
  * Render the Reviews block: translate attributes into shortcode attributes.
  *
  * Empty / default attribute values are not passed, so the shortcode falls
- * back to Reviews → Display Settings exactly as it does for [if_reviews].
+ * back to Reviews → Display Settings exactly as it does for [wholefeed_reviews].
  *
  * @param array $attributes Block attributes.
  * @return string
  */
-function if_reviews_render_block( $attributes ) {
+function wholefeed_render_block( $attributes ) {
 
 	$atts = array();
 
@@ -109,11 +109,11 @@ function if_reviews_render_block( $attributes ) {
 		$atts['buttons'] = $attributes['showButtons'];
 	}
 
-	$html = if_reviews_shortcode( $atts );
+	$html = wholefeed_shortcode( $atts );
 
 	if ( '' === $html ) {
-		return if_reviews_is_editor_preview()
-			? if_reviews_editor_notice( __( 'Nothing to show yet: no published reviews match these settings. Add one under Reviews → Add New.', 'if-reviews' ) )
+		return wholefeed_is_editor_preview()
+			? wholefeed_editor_notice( __( 'Nothing to show yet: no published reviews match these settings. Add one under Reviews → Add New.', 'wholefeed-customer-reviews' ) )
 			: '';
 	}
 
@@ -126,17 +126,17 @@ function if_reviews_render_block( $attributes ) {
  * @param array $attributes Block attributes.
  * @return string
  */
-function if_reviews_render_featured_block( $attributes ) {
+function wholefeed_render_featured_block( $attributes ) {
 
 	$id = isset( $attributes['reviewId'] ) ? absint( $attributes['reviewId'] ) : 0;
 
 	if ( ! $id ) {
-		return if_reviews_is_editor_preview()
-			? if_reviews_editor_notice( __( 'Choose a review in the block settings on the right.', 'if-reviews' ) )
+		return wholefeed_is_editor_preview()
+			? wholefeed_editor_notice( __( 'Choose a review in the block settings on the right.', 'wholefeed-customer-reviews' ) )
 			: '';
 	}
 
-	$html = if_reviews_single_shortcode(
+	$html = wholefeed_single_shortcode(
 		array(
 			'id'         => $id,
 			'scheme'     => isset( $attributes['scheme'] ) ? $attributes['scheme'] : '',
@@ -147,8 +147,8 @@ function if_reviews_render_featured_block( $attributes ) {
 	);
 
 	if ( '' === $html ) {
-		return if_reviews_is_editor_preview()
-			? if_reviews_editor_notice( __( 'That review is hidden, unpublished or no longer exists, so nothing will be shown.', 'if-reviews' ) )
+		return wholefeed_is_editor_preview()
+			? wholefeed_editor_notice( __( 'That review is hidden, unpublished or no longer exists, so nothing will be shown.', 'wholefeed-customer-reviews' ) )
 			: '';
 	}
 
@@ -161,7 +161,7 @@ function if_reviews_render_featured_block( $attributes ) {
  * @param array $attributes Block attributes.
  * @return string
  */
-function if_reviews_render_rating_block( $attributes ) {
+function wholefeed_render_rating_block( $attributes ) {
 
 	$atts = array(
 		'source'   => isset( $attributes['source'] ) ? $attributes['source'] : '',
@@ -170,11 +170,11 @@ function if_reviews_render_rating_block( $attributes ) {
 		'count'    => empty( $attributes['showCount'] ) ? 'no' : 'yes',
 	);
 
-	$html = if_reviews_rating_shortcode( $atts );
+	$html = wholefeed_rating_shortcode( $atts );
 
 	if ( '' === $html ) {
-		return if_reviews_is_editor_preview()
-			? if_reviews_editor_notice( __( 'No published reviews match these settings yet.', 'if-reviews' ) )
+		return wholefeed_is_editor_preview()
+			? wholefeed_editor_notice( __( 'No published reviews match these settings yet.', 'wholefeed-customer-reviews' ) )
 			: '';
 	}
 
@@ -185,14 +185,14 @@ function if_reviews_render_rating_block( $attributes ) {
  * Editor assets: the stylesheet with the settings-driven variables. The
  * Featured Review picker loads its list from the REST API when it is used.
  */
-function if_reviews_block_editor_assets() {
+function wholefeed_block_editor_assets() {
 
-	if_reviews_register_assets();
+	wholefeed_register_assets();
 
-	wp_enqueue_style( 'if-reviews-style' );
-	wp_add_inline_style( 'if-reviews-style', if_reviews_build_dynamic_css() );
+	wp_enqueue_style( 'wholefeed-style' );
+	wp_add_inline_style( 'wholefeed-style', wholefeed_build_dynamic_css() );
 }
-add_action( 'enqueue_block_editor_assets', 'if_reviews_block_editor_assets' );
+add_action( 'enqueue_block_editor_assets', 'wholefeed_block_editor_assets' );
 
 /**
  * Reviews for the Featured Review block's picker, newest first.
@@ -202,10 +202,10 @@ add_action( 'enqueue_block_editor_assets', 'if_reviews_block_editor_assets' );
  *
  * @return array[] Each { value: ID, label: "Name · ★★★★★ · Date" }.
  */
-function if_reviews_picker_list() {
+function wholefeed_picker_list() {
 
-	$can_manage = current_user_can( get_post_type_object( 'if_review' )->cap->edit_posts );
-	$reviews    = if_reviews_sort_reviews( if_reviews_get_reviews(), 'newest' );
+	$can_manage = current_user_can( get_post_type_object( 'wholefeed_review' )->cap->edit_posts );
+	$reviews    = wholefeed_sort_reviews( wholefeed_get_reviews(), 'newest' );
 	$list       = array();
 
 	foreach ( $reviews as $review ) {
@@ -214,16 +214,16 @@ function if_reviews_picker_list() {
 			continue;
 		}
 
-		$label  = '' !== trim( $review['name'] ) ? $review['name'] : __( '(no name)', 'if-reviews' );
+		$label  = '' !== trim( $review['name'] ) ? $review['name'] : __( '(no name)', 'wholefeed-customer-reviews' );
 		$label .= ' · ' . str_repeat( '★', max( 1, min( 5, (int) $review['rating'] ) ) );
-		$date   = if_reviews_format_date( $review['date'] );
+		$date   = wholefeed_format_date( $review['date'] );
 
 		if ( '' !== $date ) {
 			$label .= ' · ' . $date;
 		}
 
 		if ( ! $review['display'] ) {
-			$label .= ' · ' . __( '(hidden)', 'if-reviews' );
+			$label .= ' · ' . __( '(hidden)', 'wholefeed-customer-reviews' );
 		}
 
 		$list[] = array(
@@ -238,14 +238,14 @@ function if_reviews_picker_list() {
 /**
  * REST route for the picker: anyone who can write posts.
  */
-function if_reviews_register_picker_route() {
+function wholefeed_register_picker_route() {
 	register_rest_route(
-		'if-reviews/v1',
+		'wholefeed/v1',
 		'/picker',
 		array(
 			'methods'             => 'GET',
 			'callback'            => function () {
-				return rest_ensure_response( if_reviews_picker_list() );
+				return rest_ensure_response( wholefeed_picker_list() );
 			},
 			'permission_callback' => function () {
 				return current_user_can( 'edit_posts' );
@@ -253,4 +253,4 @@ function if_reviews_register_picker_route() {
 		)
 	);
 }
-add_action( 'rest_api_init', 'if_reviews_register_picker_route' );
+add_action( 'rest_api_init', 'wholefeed_register_picker_route' );
