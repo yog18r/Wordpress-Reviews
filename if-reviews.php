@@ -3,7 +3,7 @@
  * Plugin Name:       Wholefeed Customer Reviews
  * Plugin URI:        https://github.com/yog18r/Wordpress-Reviews
  * Description:       Show your business's real customer reviews with source badges, an honest summary, grid, list or carousel layouts, CSV and Google import, blocks and a [wholefeed_reviews] shortcode.
- * Version:           4.0.0
+ * Version:           4.0.1
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            yog18r
@@ -35,7 +35,7 @@ if ( defined( 'WHOLEFEED_VERSION' ) ) {
 	return;
 }
 
-define( 'WHOLEFEED_VERSION', '4.0.0' );
+define( 'WHOLEFEED_VERSION', '4.0.1' );
 define( 'WHOLEFEED_FILE', __FILE__ );
 define( 'WHOLEFEED_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WHOLEFEED_URL', plugin_dir_url( __FILE__ ) );

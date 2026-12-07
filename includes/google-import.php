@@ -2334,6 +2334,26 @@ function wholefeed_google_deactivate() {
 }
 register_deactivation_hook( WHOLEFEED_FILE, 'wholefeed_google_deactivate' );
 
+/**
+ * Put the daily event back when automatic sync is on but nothing is
+ * scheduled. Deactivating the plugin removes the event, and reactivating
+ * it, or switching to the WordPress.org copy (whose own activation is
+ * skipped while the other copy is still running), does not add it back.
+ */
+function wholefeed_google_restore_schedule() {
+
+	if ( wp_next_scheduled( WHOLEFEED_GOOGLE_CRON ) ) {
+		return;
+	}
+
+	$g = wholefeed_google_get();
+
+	if ( $g['auto_sync'] && wholefeed_google_is_connected() ) {
+		wholefeed_google_schedule( true );
+	}
+}
+add_action( 'admin_init', 'wholefeed_google_restore_schedule' );
+
 /* ------------------------------------------------------------------
  * Admin list and edit screen hints
  * ---------------------------------------------------------------- */

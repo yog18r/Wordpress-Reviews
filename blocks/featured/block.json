@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "wholefeed/featured",
-	"version": "4.0.0",
+	"version": "4.0.1",
 	"title": "Featured Review",
 	"category": "widgets",
 	"icon": "format-quote",

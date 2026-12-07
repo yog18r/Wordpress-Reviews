@@ -609,6 +609,20 @@ switch ( $phase ) {
 		ifr_check( 'rt-1' === $g['refresh_token'] && 'GOCSPX-test-secret' === $g['client_secret'] && ! $g['key_changed'], 'values readable again when the key returns' );
 		ifr_check( wholefeed_google_is_connected(), 'still connected' );
 		ifr_check( false !== strpos( ifr_page(), 'shorter than 32 characters' ), 'warns that the dedicated key is short' );
+
+		/* The daily sync comes back after a deactivation removed it. */
+		$auto_was = (int) wholefeed_google_get()['auto_sync'];
+		wholefeed_google_update( array( 'auto_sync' => 1 ) );
+		wholefeed_google_deactivate();
+		ifr_check( ! wp_next_scheduled( WHOLEFEED_GOOGLE_CRON ) && has_action( 'admin_init', 'wholefeed_google_restore_schedule' ), 'deactivation removes the daily sync; admin pages check for it' );
+		wholefeed_google_restore_schedule();
+		ifr_check( (bool) wp_next_scheduled( WHOLEFEED_GOOGLE_CRON ), 'daily sync scheduled again when automatic sync is on' );
+		wholefeed_google_update( array( 'auto_sync' => 0 ) );
+		wholefeed_google_deactivate();
+		wholefeed_google_restore_schedule();
+		ifr_check( ! wp_next_scheduled( WHOLEFEED_GOOGLE_CRON ), 'not scheduled when automatic sync is off' );
+		wholefeed_google_update( array( 'auto_sync' => $auto_was ) );
+		wholefeed_google_schedule( $auto_was );
 		break;
 
 	case 'key-rotate':
