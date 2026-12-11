@@ -15,5 +15,5 @@ return array(
 		'wp-server-side-render',
 		'wp-api-fetch',
 	),
-	'version'      => '4.0.1',
+	'version'      => '4.0.2',
 );

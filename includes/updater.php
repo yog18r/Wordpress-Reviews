@@ -42,11 +42,11 @@ function wholefeed_init_update_checker() {
 
 	require_once $loader;
 
-	if ( ! class_exists( '\YahnisElsts\PluginUpdateChecker\v5\PucFactory' ) ) {
+	if ( ! class_exists( '\YahnisElsts\PluginUpdateChecker\v6\PucFactory' ) ) {
 		return;
 	}
 
-	$checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
+	$checker = \YahnisElsts\PluginUpdateChecker\v6\PucFactory::buildUpdateChecker(
 		WHOLEFEED_GITHUB_URL,
 		WHOLEFEED_FILE,
 		'if-reviews'
